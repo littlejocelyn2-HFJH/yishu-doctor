@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <style>
 :root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
 *{box-sizing:border-box}
@@ -237,6 +237,12 @@ header.top .brand{font-size:28px} header.top .who{font-size:21px}
 .pv button{font-size:21px}
 .qrbox{font-size:26px}
 @media (max-width:640px){html,body{font-size:24px}header.top .brand{font-size:22px}h1{font-size:38px}h2{font-size:30px}.capsule h1{font-size:38px}.bigname{font-size:44px}.searchpill{font-size:21px}.reader{font-size:26px}.prompter{font-size:30px}.tabs button{font-size:22px;padding:6px 14px}}
+
+textarea.big{min-height:300px;line-height:2;background-color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0 51px,#e3eeeb 51px 52px);background-attachment:local;padding:10px 14px;resize:vertical}
+textarea.big.learn{min-height:400px}
+textarea.big::placeholder{color:#8aa9a3}
+.guide{background:#f6fbfa;border-left:6px solid var(--green);border-radius:8px;padding:10px 16px;margin:8px 0;font-size:24px}
+.guide ol{margin:4px 0 0;padding-left:1.6em}.guide li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -261,6 +267,16 @@ var CHP = [null,[8,19],[22,37],[40,61],[64,84],[86,106],[108,128],[130,152],[154
 var TABS = [["pick","① 選三篇"],["read","② 閱讀"],["record","③ 錄音"],["write","④ 寫作"],["check","⑤ 標準檢查"],["mine","⑥ 我的稿件"],["rules","投稿規則"]];
 var FIELDS = [["scene","重點描述故事（主角的難題＋最震撼的畫面／對話）"],["learn","點出作者學到的事"],["link","以書映光：我的連結（選寫）"]];
 var TARGET = {scene:60, learn:80, link:80};
+var GUIDE = {
+ scene:["主角是誰？事情發生在哪裡（病房、急診室、手術房、值班室……）？","他遇到了什麼難題或衝突？","最讓你屏息的一個畫面或一句對話是什麼？把動作、聲音寫出來。"],
+ learn:["事情發生<b>之前</b>，侯文詠原本是怎麼想的？","事情發生<b>之後</b>，他的想法有什麼改變？","他學到了什麼「課本沒有教」的道理？","是故事裡的<b>哪一個細節</b>（一句話、一個動作、一個結果）讓他明白的？","這個道理和「醫生、病人、生命」有什麼關係？"],
+ link:["你的生活中有沒有類似的時刻？（陪家人看病、被誤會、很忙卻忘了重要的事、說了善意的謊……）","當時發生了什麼事？你是怎麼想、怎麼做的？","讀完這個故事，你現在會怎麼想？","如果要送自己一句話，你會寫什麼？"]
+};
+var PH = {
+ scene:"可以這樣寫：先交代主角和地點，再寫他遇到的難題，最後寫出最震撼的一個畫面或一句對話。",
+ learn:"可以這樣寫：侯文詠原本以為……；可是當……之後，他才明白……。他真正學到的是……，因為……。",
+ link:"可以這樣寫：記得有一次……，當時的我……。讀完這個故事，我現在明白……。"
+};
 var FRAMES = {
  scene:"在〈＿＿〉中，實習醫師侯文詠遇到了＿＿的難題。最令我屏息的一幕，是當＿＿（寫出動作或對話）時……",
  learn:"透過這次衝擊，作者侯文詠領悟到，原來在醫院裡＿＿並不是表面看到的那樣，他真正學到的是＿＿。",
@@ -464,6 +480,7 @@ function renderTask(){
     "<div class='tabs noprint'>"+bar+"</div><div class='paper'>"+body+"</div></div>";
   if (t === "pick" && !PUBLIC) loadPublic();
   if (t === "read") loadRead();
+  if (t === "write") document.querySelectorAll("textarea.big").forEach(grow);
   if (t === "record") afterRecord();
 }
 var RESUME = false, lastY = 0;
@@ -745,24 +762,26 @@ function tabWrite(){
     h += "<h2 class='sec'>"+cnNum(i+1)+"、 故事"+nums[i]+"："+esc(chName(Number(x.ch)))+"</h2>";
     FIELDS.forEach(function(f, j){
       h += "<div class='q'><div class='lab'>步驟 "+(j+1)+"："+f[1]+"</div><div class='frame'>句型：「"+esc(frameOf(f[0], x.ch))+"」　<button class='btn sec' style='font-size:19px;padding:2px 10px' onclick='useFrame("+i+",\""+f[0]+"\")'>✏️ 套用句型</button></div>" +
-        "<textarea id='t_"+f[0]+i+"' oninput='upd(\""+f[0]+"\","+i+",this.value)' placeholder='"+(f[0]==="link"?"（選寫）":"")+"這題沒有標準答案，寫下你的想法'>"+esc(x[f[0]])+"</textarea>"+cnt(x[f[0]], TARGET[f[0]])+(L[f[0]+i]?hint(f[0]):"")+"</div>";
+        "<div class='guide'><b>✍️ 想一想，把答案寫進去：</b><ol>"+GUIDE[f[0]].map(function(g){ return "<li>"+g+"</li>"; }).join("")+"</ol></div>" +
+        "<textarea class='big "+f[0]+"' id='t_"+f[0]+i+"' oninput='upd(\""+f[0]+"\","+i+",this.value);grow(this)' placeholder='"+(f[0]==="link"?"（選寫）":"")+esc(PH[f[0]])+"'>"+esc(x[f[0]])+"</textarea>"+cnt(x[f[0]], TARGET[f[0]])+(L[f[0]+i]?hint(f[0]):"")+"</div>";
     });
   }
   h += "<h2 class='sec'>四、 封面與總結（可以最後再寫）</h2>";
   h += "<div class='q'><div class='lab'>主標題（自創意象標題）</div><input type='text' maxlength='30' value='"+esc(e.title)+"' placeholder='不要寫「讀後感」，用一句有畫面的話' oninput='updTop(\"title\",this.value)'>" +
        "<div class='lab' style='margin-top:8px'>副標題</div><input type='text' maxlength='50' value='"+esc(e.sub)+"' placeholder='例如：讀〈＿＿〉等三篇，看見＿＿' oninput='updTop(\"sub\",this.value)'>"+(L.title?hint("title"):"")+"</div>";
-  h += "<div class='q'><div class='lab'>總引言：用 3 句話總結侯文詠在實習生涯中的蛻變</div><textarea oninput='updTop(\"intro\",this.value)' placeholder='這題沒有標準答案，寫下你的想法' style='min-height:110px'>"+esc(e.intro)+"</textarea></div>";
-  h += "<div class='q'><div class='lab'>處方總結金句（第 4 頁右下角）</div><input type='text' maxlength='60' value='"+esc(e.ending)+"' placeholder='這題沒有標準答案，寫下你的想法' oninput='updTop(\"ending\",this.value)'></div>";
+  h += "<div class='q'><div class='lab'>總引言：用 3 句話總結侯文詠在實習生涯中的蛻變</div><textarea oninput='updTop(\"intro\",this.value)' placeholder='第 1 句：實習之初，侯文詠是……的菜鳥；第 2 句：經歷了……；第 3 句：他終於成為……的醫生。' style='min-height:220px'>"+esc(e.intro)+"</textarea></div>";
+  h += "<div class='q'><div class='lab'>處方總結金句（第 4 頁右下角）</div><input type='text' maxlength='60' value='"+esc(e.ending)+"' placeholder='例如：我的人生處方是……' oninput='updTop(\"ending\",this.value)'></div>";
   h += "<p class='center'>目前總字數：<b id='totLen'>"+essayLen(e)+"</b> 字（三個故事的步驟 1＋2 合計建議 420 字以上）</p>";
   h += submitBox();
   return h;
 }
+function grow(el){ el.style.height = "auto"; el.style.height = Math.max(el.scrollHeight + 6, el.dataset.min ? Number(el.dataset.min) : 0) + "px"; }
 function frameOf(k, ch){ return FRAMES[k].replace("〈＿＿〉", ch ? chName(Number(ch)) : "〈＿＿〉"); }
 function useFrame(i, k){
   var x = D().essay.events[i], t = frameOf(k, x.ch);
   if (x[k].trim() && !confirm("格子裡已經有字了，要把句型加在最後面嗎？")) return;
   x[k] = x[k].trim() ? x[k] + "\n" + t : t; saveLocal();
-  var el = $("#t_"+k+i); if (el){ el.value = x[k]; el.focus(); var p = el.value.indexOf("＿"); if (p >= 0) el.setSelectionRange(p, p+1); refreshCount(); }
+  var el = $("#t_"+k+i); if (el){ el.value = x[k]; grow(el); el.focus(); var p = el.value.indexOf("＿"); if (p >= 0) el.setSelectionRange(p, p+1); refreshCount(); }
 }
 function cnt(s, t){ var n = len(s); return "<div class='cnt"+(n>=t?" good":"")+"' data-t='"+t+"'>"+n+" 字（建議約 "+t+" 字）"+(n>=t?" ✔":"")+"</div>"; }
 function updTop(k, v){ D().essay[k] = v; saveLocal(); refreshCount(); }
