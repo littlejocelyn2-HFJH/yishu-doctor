@@ -28,7 +28,7 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || "{}"); } catch (err) { return out_({ ok: false, error: "bad json" }); }
   const a = req.action;
-  const readOnly = { info: 1, list: 1, me: 1, segText: 1, classAudio: 1, draftLoad: 1, login: 1 };
+  const readOnly = { pool: 1, info: 1, list: 1, me: 1, segText: 1, classAudio: 1, draftLoad: 1, login: 1 };
   const lock = LockService.getScriptLock();
   if (!readOnly[a]) { if (!lock.tryLock(20000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
   try {
@@ -37,6 +37,7 @@ function doPost(e) {
       case "login": return out_({ ok: checkPw_(req.password) });
       case "me": return out_(me_(req));
       case "draw": return out_(draw_(req));
+      case "pool": return out_(pool_(req));
       case "segText": return out_(segText_(req));
       case "uploadAudio": return out_(uploadAudio_(req));
       case "vote": return out_(vote_(req));
@@ -125,7 +126,7 @@ function log_(w, item, summary, len, secs, link) {
 }
 function segInfo_(idx) {
   const s = SEGS[idx]; const code = STORY_CODE[s[0]];
-  return { idx: idx, chapter: s[0], title: CHAPTERS[s[0]], part: s[1], from: s[2], to: s[3], code: code,
+  return { idx: idx, no: idx + 1, chapter: s[0], title: CHAPTERS[s[0]], part: s[1], from: s[2], to: s[3], code: code,
     total: SEGS.filter(function (x) { return x[0] === s[0]; }).length };
 }
 
@@ -150,9 +151,7 @@ function draw_(req) {
   let cands = DRAW_CHAPTERS.filter(function (c) { return SEGS.some(function (s, i) { return s[0] === c && !taken[i]; }); });
   let idx;
   if (!cands.length) {
-    /* 全部段落都抽完了：從頭再分配（第二輪） */
-    const pool = SEGS.map(function (s, i) { return i; }).filter(function (i) { return DRAW_CHAPTERS.indexOf(SEGS[i][0]) >= 0; });
-    idx = pool[Math.floor(Math.random() * pool.length)];
+    return { ok: false, error: "籤筒裡的籤已經全部抽完了（每一段只分配給一位同學），請找老師。" };
   } else {
     const min = Math.min.apply(null, cands.map(function (c) { return count[c]; }));
     cands = cands.filter(function (c) { return count[c] === min; });
@@ -163,6 +162,14 @@ function draw_(req) {
   const s = segInfo_(idx);
   log_(w, "抽籤", "故事" + s.code + " 第" + s.part + "段（第" + s.chapter + "章〈" + s.title + "〉P." + s.from + "–" + s.to + "）");
   return { ok: true, draw: s };
+}
+/* 籤筒：本班哪些籤號已被抽走（不回傳姓名、不回傳篇名） */
+function pool_(req) {
+  const cls = String(req.cls || ""); if (CLASSES.indexOf(cls) < 0) return { ok: false, error: "班級不在名單中" };
+  const taken = [];
+  rows_().forEach(function (x) { if (x.cls === cls && x.draw) taken.push(x.draw.idx); });
+  const all = SEGS.map(function (s, i) { return i; }).filter(function (i) { return DRAW_CHAPTERS.indexOf(SEGS[i][0]) >= 0; });
+  return { ok: true, all: all, taken: taken };
 }
 function chapterPages_(ch) {
   const c = CacheService.getScriptCache(); const key = "ch" + ch; const hit = c.get(key);
