@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>以書映光｜《大醫院小醫師》選讀・朗讀・寫作</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <style>
 :root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
 *{box-sizing:border-box}
@@ -163,6 +163,52 @@ table.t th{background:#efe8da;position:sticky;top:0}
   @page{size:A4;margin:16mm 14mm}
   .ms .evh,.ms .sh{break-after:avoid}
 }
+/* ===== 主題：薄荷綠膠囊風（原創插圖） ===== */
+:root{--navy:#1f7068;--green:#2f9c8f;--amber:#e0823d;--bg:#d7eee8;--card:#fff;--paper:#fff;--line:#eef4f2;--gray:#f3f6f5;--bd:#cfe0dc}
+html,body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg)}
+textarea,.reader,.prompter,.ms{font-family:"Noto Serif TC","PMingLiU",serif}
+header.top{background:#fff;color:var(--navy);box-shadow:0 2px 10px #1f706822}
+header.top .who button{background:#fff;color:var(--navy);border:1px solid var(--bd)}
+h1,h2,h3{color:var(--navy)}
+.btn{border-radius:999px;background:var(--green)}
+.btn.sec{border-radius:999px}
+.submitbox .btn{background:var(--green);box-shadow:0 4px 0 #1f7068}
+.tabs{gap:8px}
+.tabs button{border-radius:999px;border:2px solid var(--bd);background:#fff;padding:6px 18px}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.tabs button.on .dot{color:#fff}
+.paper{border:0;border-radius:28px;margin-top:14px;box-shadow:0 4px 18px #1f706814}
+.paper h2.sec{background:#fff}
+.card{border:0;border-radius:24px;box-shadow:0 4px 18px #1f706814}
+.q{border-left-color:#a9d6cd}
+.opt.on{background:var(--green);border-color:var(--green)}
+.chcard{border:2px solid #e3efec;border-radius:20px}
+.pickc.on{border-color:var(--green);background:#eaf7f3}
+.hint{background:#fff7ee;border-color:#f0b37e}
+.frame{background:#effaf7;border-color:#9fd3c8;color:#24564f}
+.mc{background:var(--navy)}
+.resume{background:#fff;border:2px solid #bfe3da;border-radius:999px;padding:8px 22px;margin:10px 0}
+.stage{position:relative;max-width:1040px;margin:20px auto 0;padding:10px 0 20px}
+.capsule{position:relative;z-index:1;max-width:640px;margin:0 auto;border-radius:310px;overflow:hidden;box-shadow:0 8px 30px #1f706826;background:#fff}
+.capsule .top{background:#fff;padding:130px 60px 30px;text-align:center}
+.capsule .bot{background:#eef1f0;padding:30px 60px 150px;text-align:center}
+.capsule .kick{font-size:18px;color:#4f8c84;letter-spacing:2px}
+.capsule h1{font-size:46px;line-height:1.45;margin:.3em 0;letter-spacing:3px;font-weight:900}
+.searchpill{display:inline-flex;border:3px solid var(--green);border-radius:8px;overflow:hidden;margin:6px 0 4px;font-size:24px}
+.searchpill span{padding:4px 22px;color:var(--navy);font-weight:700;letter-spacing:4px}
+.searchpill b{background:var(--green);color:#fff;padding:4px 18px;font-weight:700}
+.bigname{font-size:56px;font-weight:900;color:var(--green);line-height:1.1;letter-spacing:2px}
+.bubble{position:absolute;z-index:2;right:max(2%,calc(50% - 470px));bottom:150px;width:180px;height:180px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.5;font-weight:700;padding:18px}
+.doodle{position:absolute;width:150px;z-index:0}
+.doodle svg{width:100%;height:auto}
+.d1{left:2%;top:30px}.d2{left:5%;top:380px}.d3{right:2%;top:30px}.d4{right:5%;top:420px}
+.stage .tags{text-align:center;margin-top:24px}
+.tags span{border-radius:999px;border-color:var(--bd)}
+@media (max-width:1000px){.doodle{display:none}.bubble{position:static;margin:16px auto 0}}
+@media (max-width:640px){.capsule{border-radius:40px}.capsule h1{font-size:34px}.bigname{font-size:40px}.capsule .top,.capsule .bot{padding-left:20px;padding-right:20px}}
+.screen{background:var(--bg)}
+.screen .nums div,.top3 > div{border-radius:24px;border:0;box-shadow:0 4px 14px #1f706818}
+.bars .bar i{background:var(--green)}
 </style>
 </head>
 <body>
@@ -310,6 +356,12 @@ function render(){
 }
 
 /* ========== 首頁 ========== */
+var DOODLES = [
+ "<svg viewBox='0 0 120 140' fill='none' stroke='#3a3a3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M30 50 L36 22 L50 40 M90 50 L84 22 L70 40' fill='#f4c27a'/><circle cx='60' cy='62' r='32' fill='#f4c27a'/><path d='M46 60 q4 -4 8 0 M66 60 q4 -4 8 0'/><path d='M56 74 q4 4 8 0'/><rect x='30' y='44' width='60' height='10' rx='5' fill='#fff' transform='rotate(-14 60 49)'/><path d='M40 94 h40 v34 h-40z' fill='#9fd8cb'/><path d='M44 128 v8 M76 128 v8'/></svg>",
+ "<svg viewBox='0 0 120 140' fill='none' stroke='#3a3a3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='60' cy='80' rx='36' ry='42' fill='#ffe17a'/><circle cx='48' cy='66' r='3' fill='#3a3a3a'/><circle cx='72' cy='66' r='3' fill='#3a3a3a'/><path d='M54 76 l6 6 l6 -6z' fill='#f08a3c'/><path d='M66 80 l30 -16' stroke-width='5' stroke='#e8584a'/><circle cx='98' cy='63' r='4' fill='#e8584a'/><path d='M52 30 q8 -14 14 0'/><path d='M44 122 v10 M76 122 v10'/><path d='M30 60 q-10 -6 -6 -16 M90 52 q10 -8 14 -2' stroke='#7fb7d8'/></svg>",
+ "<svg viewBox='0 0 120 140' fill='none' stroke='#3a3a3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><circle cx='38' cy='34' r='12' fill='#a8795a'/><circle cx='82' cy='34' r='12' fill='#a8795a'/><circle cx='60' cy='56' r='30' fill='#a8795a'/><ellipse cx='60' cy='66' rx='12' ry='9' fill='#e9cfb6'/><circle cx='50' cy='50' r='3' fill='#3a3a3a'/><circle cx='70' cy='50' r='3' fill='#3a3a3a'/><path d='M34 86 h52 v40 h-52z' fill='#9fd8cb'/><path d='M40 92 L84 120' stroke='#fff' stroke-width='12'/><path d='M40 92 L84 120'/><path d='M42 126 v8 M78 126 v8'/></svg>",
+ "<svg viewBox='0 0 120 140' fill='none' stroke='#3a3a3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='60' cy='76' rx='34' ry='46' fill='#46506a'/><ellipse cx='60' cy='86' rx='22' ry='32' fill='#fff'/><circle cx='50' cy='56' r='3' fill='#fff' stroke='none'/><circle cx='70' cy='56' r='3' fill='#fff' stroke='none'/><path d='M54 64 l6 6 l6 -6z' fill='#f2a33a'/><rect x='38' y='16' width='44' height='18' rx='6' fill='#cfe9f7'/><path d='M60 34 v-4'/><path d='M46 122 l-6 10 M74 122 l6 10' stroke='#f2a33a'/><path d='M24 74 q-10 10 -4 24 M96 74 q10 10 4 24'/></svg>"];
+
 function renderHome(){
   var d = DRAFT, s = SERVER || {};
   var done = [s.pick?"✅ 已選三篇":"⬜ 選三篇", s.audio?"✅ 已上傳錄音":"⬜ 錄音上傳", s.essay?"✅ 寫作已送出（第 "+s.essay.count+" 次）":"⬜ 寫作送出"];
@@ -317,11 +369,14 @@ function renderHome(){
   var last = ME && d.last ? "<div class='resume'>📌 上次（"+esc(d.last.time)+"）做到："+esc(tabName(d.last.tab))+"</div>" : "";
   var mainBtn = ME && d.last ? "👉 從上次的地方繼續" : (ME ? "繼續我的任務" : "我是學生，開始任務");
   $("#app").innerHTML = header() + "<div class='wrap'>" +
-   "<div class='hero'><div class='small'>臺北市深耕閱讀「以書映光」115 年 11–12 月指定書目</div>" +
-   "<h1>侯文詠《大醫院小醫師》<br>以書映光：選讀・朗讀・寫作</h1>" +
-   "<div class='tags'><span>📚 看標題自選 3 篇</span><span>🎙️ 自選約 10 行錄音</span><span>✍️ 3 個故事：重點＋作者學到的事</span><span>🔍 官方審閱標準檢查</span><span>🖨️ 一鍵生成投稿 PDF</span><span>📱 手機電腦皆可</span><span>⏰ 截稿 "+esc(CFG.deadline||"")+"</span></div>" +
+   "<div class='stage'>" + DOODLES.map(function(d, i){ return "<div class='doodle d"+(i+1)+"' aria-hidden='true'>"+d+"</div>"; }).join("") +
+   "<div class='capsule'><div class='top'><div class='kick'>臺北市深耕閱讀「以書映光」115 年 11–12 月</div><h1>醫院裡的故事，<br>你讀懂了嗎？</h1>" +
+   "<div class='searchpill'><span>選讀・朗讀・寫作</span><b>開始</b></div></div>" +
+   "<div class='bot'><div class='small'>侯文詠</div><div class='bigname'>大醫院小醫師</div><div style='margin:6px 0 16px;color:#4f8c84'>看標題自選 3 篇 → 線上閱讀 → 錄一小段 → 寫 3 個故事</div>" +
    welcome + last +
-   "<div class='btns' style='margin-top:18px'><button class='btn big' onclick=\"go('task')\">"+mainBtn+"</button><button class='btn big sec' onclick=\"go('scores')\">老師入口</button></div></div>" +
+   "<div class='btns' style='justify-content:center'><button class='btn big' onclick=\"go('task')\">"+mainBtn+"</button><button class='btn big sec' onclick=\"go('scores')\">老師入口</button></div></div></div>" +
+   "<div class='bubble'>讀懂一個<br>故事，也是<br>一帖良藥。</div>" +
+   "<div class='tags'><span>📚 自選 3 篇</span><span>🎙️ 約 10 行錄音</span><span>✍️ 重點＋作者學到的事</span><span>🔍 官方審閱標準檢查</span><span>🖨️ 一鍵存 PDF</span><span>⏰ 截稿 "+esc(CFG.deadline||"")+"</span></div></div>" +
    "<div class='card'><h2>任務步驟</h2><ol class='steps'>" +
    "<li><b>選三篇</b>：看標題，挑出 3 篇自己最想讀的。</li>" +
    "<li><b>閱讀</b>：在網頁上讀這 3 篇的原文，也可以聽同學的朗讀。</li>" +
