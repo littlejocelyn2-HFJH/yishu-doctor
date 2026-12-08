@@ -1,7 +1,7 @@
 /* 以書映光《大醫院小醫師》｜有聲接力 × 徵件寫作 後端（Google Apps Script）
  * 部署：擴充功能 → Apps Script → 貼上本檔 → 改下面第 8 行密碼 → 部署 → 網頁應用程式
  *       （執行身分：我；存取權：所有人）→ 把 /exec 網址交給 Claude 填進 config.js
- * 學生資料存在這份試算表；錄音存在你的雲端硬碟資料夾「以書映光錄音」。
+ * 學生資料存在這份試算表；錄音存在你的雲端硬碟資料夾「以書映光錄音」；最終 PDF 作品存在「以書映光作品」。
  * 書本文字只從你的雲端「章節文字檔」讀取，只給本班登記的學生看他自己選的 3 篇；GitHub 上沒有。
  * 密碼只在這裡，GitHub 上沒有。
  */
@@ -9,6 +9,7 @@
 const PASSWORD = "change-me"; // ← 第 8 行：改成 10 字以上、英數混合的教師密碼
 const CLASSES = ["701","902"];      // ← 參加的班級，例如 ["901","902","903"]
 const AUDIO_FOLDER_NAME = "以書映光錄音";
+const WORK_FOLDER_NAME = "以書映光作品";  // 學生上傳的最終 PDF 作品
 const TEXT_FOLDER_ID = "1FHKJ-VfoLehM8IQbpjsAmT0bOqfoBtfk"; // 雲端「章節文字檔」資料夾（掃描轉成的文字，不放在 GitHub）
 /* =========================== */
 
@@ -17,7 +18,7 @@ const CHAPTERS = [null,"PMPMP症候群","官方說法","忙與盲","我們都愛
 const PAGES = [null,[8,19],[22,37],[40,61],[64,84],[86,106],[108,128],[130,152],[154,175],[178,209],[212,223]];
 
 const SH_DATA = "資料（程式用）", SH_LOG = "紀錄（老師看）", SH_DRAFT = "雲端草稿", SH_SET = "設定";
-const DATA_HEAD = ["key","班級","座號","姓名","pick","audio","essay","upd"];
+const DATA_HEAD = ["key","班級","座號","姓名","pick","audio","essay","upd","work"];
 const LOG_HEAD = ["時間","班級","座號","姓名","項目","內容摘要","字數","用時(秒)","連結"];
 
 function doGet() { return out_({ ok: true, app: "yishu-doctor", time: new Date().toISOString() }); }
@@ -37,6 +38,7 @@ function doPost(e) {
       case "pick": return out_(pick_(req));
       case "chText": return out_(chText_(req));
       case "uploadAudio": return out_(uploadAudio_(req));
+      case "uploadWork": return out_(uploadWork_(req));
       case "submitEssay": return out_(submitEssay_(req));
       case "classAudio": return out_(classAudio_(req));
       case "list": return out_(list_(req));
@@ -99,7 +101,7 @@ function rows_() {
     if (!v[i][0]) continue;
     const r = { row: i + 1, key: v[i][0], cls: String(v[i][1]), seat: Number(v[i][2]), name: String(v[i][3]).replace(/^'/, "") };
     ["pick", "audio", "essay"].forEach(function (k, j) { try { r[k] = v[i][4 + j] ? JSON.parse(v[i][4 + j]) : null; } catch (x) { r[k] = null; } });
-    r.upd = v[i][7]; list.push(r);
+    r.upd = v[i][7]; try { r.work = v[i][8] ? JSON.parse(v[i][8]) : null; } catch (x) { r.work = null; } list.push(r);
   }
   return list;
 }
@@ -108,11 +110,13 @@ function getOrCreate_(w) {
   let r = find_(w);
   if (r) { if (r.name !== w.name) throw new Error("這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師"); return r; }
   const sh = sheet_(SH_DATA, DATA_HEAD);
-  sh.appendRow([w.key, w.cls, w.seat, safe_(w.name), "", "", "", fmt_(now_())]);
+  sh.appendRow([w.key, w.cls, w.seat, safe_(w.name), "", "", "", fmt_(now_()), ""]);
   return find_(w);
 }
 function put_(r, field, obj) {
   const col = DATA_HEAD.indexOf(field) + 1; const sh = sheet_(SH_DATA, DATA_HEAD);
+  if (sh.getMaxColumns() < col) sh.insertColumnsAfter(sh.getMaxColumns(), col - sh.getMaxColumns());
+  if (!sh.getRange(1, col).getValue()) sh.getRange(1, col).setValue(field);
   sh.getRange(r.row, col).setValue(obj ? JSON.stringify(obj) : "");
   sh.getRange(r.row, 8).setValue(fmt_(now_()));
 }
@@ -125,7 +129,7 @@ function me_(req) {
   const w = who_(req); const r = find_(w);
   if (r && r.name !== w.name) return { ok: false, error: "這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   if (!r) return { ok: true, me: null };
-  return { ok: true, me: { pick: r.pick, audio: r.audio, essay: r.essay ? { count: r.essay.count, time: r.essay.time } : null } };
+  return { ok: true, me: { pick: r.pick, audio: r.audio, work: r.work, essay: r.essay ? { count: r.essay.count, time: r.essay.time } : null } };
 }
 function pick_(req) {
   const w = who_(req); const r = getOrCreate_(w);
@@ -188,6 +192,25 @@ function uploadAudio_(req) {
   log_(w, "錄音上傳", "〈" + CHAPTERS[ch] + "〉P." + page + "「" + head + "……" + tail + "」", Math.round(a.size / 1024) + "KB", a.sec, a.url);
   return { ok: true, audio: a };
 }
+/* 最終作品 PDF：存到老師雲端「以書映光作品」資料夾，重傳會取代舊檔 */
+function uploadWork_(req) {
+  const w = who_(req); const r = getOrCreate_(w);
+  const b64 = String(req.b64 || ""); if (!b64) return { ok: false, error: "沒有收到檔案" };
+  if (b64.length > 27000000) return { ok: false, error: "檔案太大（上限約 20MB），請在 Canva 下載時選「PDF 標準」或壓縮後再傳" };
+  const bytes = Utilities.base64Decode(b64);
+  if (!(bytes.length > 4 && bytes[0] === 37 && bytes[1] === 80 && bytes[2] === 68 && bytes[3] === 70)) return { ok: false, error: "請上傳 PDF 檔" };
+  const title = clip_(String(req.title || "").replace(/[\\/:*?"<>|]/g, "").trim(), 30);
+  const fname = w.cls + "_" + (w.seat < 10 ? "0" + w.seat : w.seat) + "_" + w.name + (title ? "_" + title : "") + ".pdf";
+  const it = DriveApp.getFoldersByName(WORK_FOLDER_NAME); const folder = it.hasNext() ? it.next() : DriveApp.createFolder(WORK_FOLDER_NAME);
+  const file = folder.createFile(Utilities.newBlob(bytes, "application/pdf", fname));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (x) { try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (y) {} }
+  if (r.work && r.work.fileId) { try { DriveApp.getFileById(r.work.fileId).setTrashed(true); } catch (z) {} }
+  const wk = { fileId: file.getId(), url: file.getUrl(), name: fname, size: bytes.length, time: fmt_(now_()), count: (r.work && r.work.count || 0) + 1 };
+  put_(r, "work", wk);
+  log_(w, "作品 PDF 上傳（第" + wk.count + "次）", fname, Math.round(wk.size / 1024) + "KB", "", wk.url);
+  return { ok: true, work: wk };
+}
 function submitEssay_(req) {
   const w = who_(req); const r = getOrCreate_(w);
   const c = CacheService.getScriptCache(); const rk = "essay" + w.key;
@@ -221,7 +244,7 @@ function list_(req) {
   const classes = CLASSES.map(function (c) {
     const xs = all.filter(function (x) { return x.cls === c; });
     return { cls: c, people: xs.length, picked: xs.filter(function (x) { return x.pick; }).length,
-      recorded: xs.filter(function (x) { return x.audio; }).length, essays: xs.filter(function (x) { return x.essay; }).length,
+      recorded: xs.filter(function (x) { return x.audio; }).length, essays: xs.filter(function (x) { return x.essay; }).length, works: xs.filter(function (x) { return x.work; }).length,
       openAudio: String(st["公開錄音_" + c]) === "1", closeText: String(st["關閉閱讀_" + c]) === "1",
       chapters: CHAPTERS.slice(1).map(function (t, i) { const ch = i + 1;
         return { chapter: ch, title: t, picked: xs.filter(function (x) { return x.pick && x.pick.chapters.indexOf(ch) >= 0; }).length,
@@ -229,7 +252,7 @@ function list_(req) {
   });
   const res = { ok: true, teacher: teacher, tally: tally, classes: classes };
   if (teacher) {
-    res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, pick: x.pick, audio: x.audio, essay: x.essay, upd: x.upd }; });
+    res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, pick: x.pick, audio: x.audio, essay: x.essay, work: x.work, upd: x.upd }; });
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
@@ -237,8 +260,9 @@ function delStudent_(req) {
   if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" };
   const key = String(req.cls) + "|" + Number(req.seat); const r = rows_().filter(function (x) { return x.key === key; })[0];
   if (!r) return { ok: false, error: "找不到" };
-  if (req.field && ["pick", "audio", "essay"].indexOf(req.field) >= 0) {
+  if (req.field && ["pick", "audio", "essay", "work"].indexOf(req.field) >= 0) {
     if (req.field === "audio" && r.audio) { try { DriveApp.getFileById(r.audio.fileId).setTrashed(true); } catch (x) {} }
+    if (req.field === "work" && r.work) { try { DriveApp.getFileById(r.work.fileId).setTrashed(true); } catch (x) {} }
     put_(r, req.field, null); return { ok: true };
   }
   if (r.audio) { try { DriveApp.getFileById(r.audio.fileId).setTrashed(true); } catch (x) {} }
