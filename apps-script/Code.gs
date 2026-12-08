@@ -1,13 +1,15 @@
 /* 以書映光《大醫院小醫師》｜有聲接力 × 徵件寫作 後端（Google Apps Script）
  * 部署：擴充功能 → Apps Script → 貼上本檔 → 改下面第 8 行密碼 → 部署 → 網頁應用程式
  *       （執行身分：我；存取權：所有人）→ 把 /exec 網址交給 Claude 填進 config.js
- * 學生資料存在這份試算表；錄音存在你的雲端硬碟資料夾「以書映光錄音」。書本原文不放在網頁上，學生看實體書。
+ * 學生資料存在這份試算表；錄音存在你的雲端硬碟資料夾「以書映光錄音」。
+ * 書本文字只從你的雲端「章節文字檔」讀取，只給本班登記的學生看他自己選的 3 篇；GitHub 上沒有。
  * 密碼只在這裡，GitHub 上沒有。
  */
 /* ====== 老師要改的設定 ====== */
 const PASSWORD = "change-me"; // ← 第 8 行：改成 10 字以上、英數混合的教師密碼
 const CLASSES = ["701","902"];      // ← 參加的班級，例如 ["901","902","903"]
 const AUDIO_FOLDER_NAME = "以書映光錄音";
+const TEXT_FOLDER_ID = "1FHKJ-VfoLehM8IQbpjsAmT0bOqfoBtfk"; // 雲端「章節文字檔」資料夾（掃描轉成的文字，不放在 GitHub）
 /* =========================== */
 
 const CHAPTERS = [null,"PMPMP症候群","官方說法","忙與盲","我們都愛這個錯","大國手","我不是菜鳥","遊戲規則","子不語","人子","遠方的燈"];
@@ -24,7 +26,7 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || "{}"); } catch (err) { return out_({ ok: false, error: "bad json" }); }
   const a = req.action;
-  const readOnly = { info: 1, list: 1, me: 1, classAudio: 1, draftLoad: 1, login: 1 };
+  const readOnly = { chText: 1, info: 1, list: 1, me: 1, classAudio: 1, draftLoad: 1, login: 1 };
   const lock = LockService.getScriptLock();
   if (!readOnly[a]) { if (!lock.tryLock(20000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
   try {
@@ -33,6 +35,7 @@ function doPost(e) {
       case "login": return out_({ ok: checkPw_(req.password) });
       case "me": return out_(me_(req));
       case "pick": return out_(pick_(req));
+      case "chText": return out_(chText_(req));
       case "uploadAudio": return out_(uploadAudio_(req));
       case "submitEssay": return out_(submitEssay_(req));
       case "classAudio": return out_(classAudio_(req));
@@ -133,6 +136,30 @@ function pick_(req) {
   log_(w, "選篇（第" + p.count + "次）", chs.map(function (c) { return CHAPTERS[c]; }).join("、"));
   return { ok: true, pick: p };
 }
+function chapterPages_(ch) {
+  const c = CacheService.getScriptCache(); const key = "ch" + ch; const hit = c.get(key);
+  if (hit) return JSON.parse(hit);
+  const tag = "第" + (ch < 10 ? "0" + ch : ch) + "章";
+  const it = DriveApp.getFolderById(TEXT_FOLDER_ID).getFiles(); let txt = "";
+  while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(tag) >= 0 && /\.txt$/.test(f.getName())) { txt = f.getBlob().getDataAsString("UTF-8"); break; } }
+  const pages = {}; const re = /【P\.(\d+)】\n([\s\S]*?)(?=\n*【P\.|$)/g; let m;
+  while ((m = re.exec(txt))) pages[Number(m[1])] = m[2].trim();
+  try { c.put(key, JSON.stringify(pages), 21600); } catch (x) {}
+  return pages;
+}
+/* 篇章文字：老師（密碼）可看任一篇；學生只能看自己選的 3 篇，且老師沒有關閉本班閱讀 */
+function chText_(req) {
+  const ch = Number(req.ch); if (!(ch >= 1 && ch <= 10)) return { ok: false, error: "篇章不正確" };
+  if (req.password != null) { if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" }; }
+  else {
+    const w = who_(req); const r = find_(w);
+    if (!r || r.name !== w.name || !r.pick || r.pick.chapters.indexOf(ch) < 0) return { ok: false, error: "只能閱讀自己選的 3 篇" };
+    if (String(settings_()["關閉閱讀_" + w.cls]) === "1") return { ok: false, error: "老師目前關閉了線上閱讀" };
+  }
+  const pg = chapterPages_(ch); const pages = [];
+  for (let p = PAGES[ch][0]; p <= PAGES[ch][1]; p++) if (pg[p]) pages.push({ page: p, text: pg[p] });
+  return { ok: true, ch: ch, title: CHAPTERS[ch], pages: pages };
+}
 function audioFolder_() {
   const it = DriveApp.getFoldersByName(AUDIO_FOLDER_NAME);
   return it.hasNext() ? it.next() : DriveApp.createFolder(AUDIO_FOLDER_NAME);
@@ -195,7 +222,7 @@ function list_(req) {
     const xs = all.filter(function (x) { return x.cls === c; });
     return { cls: c, people: xs.length, picked: xs.filter(function (x) { return x.pick; }).length,
       recorded: xs.filter(function (x) { return x.audio; }).length, essays: xs.filter(function (x) { return x.essay; }).length,
-      openAudio: String(st["公開錄音_" + c]) === "1",
+      openAudio: String(st["公開錄音_" + c]) === "1", closeText: String(st["關閉閱讀_" + c]) === "1",
       chapters: CHAPTERS.slice(1).map(function (t, i) { const ch = i + 1;
         return { chapter: ch, title: t, picked: xs.filter(function (x) { return x.pick && x.pick.chapters.indexOf(ch) >= 0; }).length,
           recorded: xs.filter(function (x) { return x.audio && x.audio.ch === ch; }).length }; }) };

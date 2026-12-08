@@ -74,6 +74,7 @@ input[type=checkbox]{width:28px;height:28px;vertical-align:middle;accent-color:v
 .chcard{background:#fff;border:1px solid #ddd3c2;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}
 .chcard .no{font-size:18px;color:var(--amber);font-weight:700}
 .chcard .nm{font-size:26px;font-weight:900;color:var(--navy)}
+.reader{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:16px 22px;max-height:70vh;overflow:auto;font-size:24px;line-height:2}.reader .pg{font-size:18px;color:var(--amber);font-weight:700;margin-top:10px}.reader p{margin:.2em 0;text-indent:2em}.noselect{user-select:none;-webkit-user-select:none}.st{cursor:pointer;border-radius:3px}.st:hover{background:#fff1c9}.st.on{background:#cfe8d8}.st.st-a{box-shadow:inset 3px 0 0 var(--green)}
 .pickc{cursor:pointer}.pickc.on{border:3px solid var(--green);background:#eef7f1}.frame{font-size:19px;color:#5a4a2a;background:#fff8e8;border:1px dashed #d9b66e;border-radius:6px;padding:6px 10px;margin:6px 0}
 .chcard .bl{font-size:19px;color:#4a423a;flex:1}
 .badge{display:inline-block;font-size:18px;border-radius:20px;padding:0 10px;background:#e8f2ec;color:var(--green);border:1px solid #b8d8c6}
@@ -201,7 +202,7 @@ var HINTS = {
 /* ========== 狀態 ========== */
 function ld(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function sv(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function blankDraft(){ return {essay:{title:"",sub:"",intro:"",ending:"",events:[ev(),ev(),ev()]}, picks:[], passage:{ch:"",page:"",head:"",tail:""}, firstSubmitted:false, tab:"pick", upd:0, startAt:0, last:null}; }
+function blankDraft(){ return {essay:{title:"",sub:"",intro:"",ending:"",events:[ev(),ev(),ev()]}, picks:[], passage:{ch:"",page:"",head:"",tail:"",a:null,b:null,chars:0}, firstSubmitted:false, tab:"pick", upd:0, startAt:0, last:null}; }
 function ev(){ return {ch:"",scene:"",learn:"",link:""}; }
 var ME = ld("ys_me", null);
 var DRAFT = ld("ys_draft", null) || blankDraft();
@@ -323,8 +324,8 @@ function renderHome(){
    "<div class='btns' style='margin-top:18px'><button class='btn big' onclick=\"go('task')\">"+mainBtn+"</button><button class='btn big sec' onclick=\"go('scores')\">老師入口</button></div></div>" +
    "<div class='card'><h2>任務步驟</h2><ol class='steps'>" +
    "<li><b>選三篇</b>：看標題，挑出 3 篇自己最想讀的。</li>" +
-   "<li><b>閱讀</b>：翻開實體書讀這 3 篇，也可以聽同學的朗讀。</li>" +
-   "<li><b>錄音</b>：從 3 篇裡挑約 10 行，最後停在完整句子，錄音並上傳。</li>" +
+   "<li><b>閱讀</b>：在網頁上讀這 3 篇的原文，也可以聽同學的朗讀。</li>" +
+   "<li><b>錄音</b>：在原文上點選約 10 行（最後停在完整句子），看著放大的段落錄音並上傳。</li>" +
    "<li><b>寫作</b>：寫出 3 個故事的<b>重點描述</b>和<b>作者學到的事</b>，按「送出」。</li>" +
    "<li><b>標準檢查</b>：用官方審閱標準檢查自己的稿子，再到<b>我的稿件</b>列印 PDF 或貼到 Canva。</ol>" +
    "<div class='small'>每一步都會自動存在這台電腦和雲端；記得在每頁最下面按「✅ 送出」，看到「已送出」才算完成。</div></div></div>";
@@ -440,9 +441,9 @@ function needPick(){ return "<p>還沒選好 3 篇喔！請先到「① 選三�
 function myPicks(){ var s = S(); return s.pick ? s.pick.chapters : (PREVIEW ? D().picks : []); }
 function tabRead(){
   var ps = myPicks(); if (ps.length !== 3) return "<h2 class='sec'>一、 閱讀</h2>" + needPick();
-  var h = "<h2 class='sec'>一、 我的 3 篇閱讀清單</h2><p>請翻開<b>實體書</b>，依頁碼讀完這 3 篇。也可以聽同班同學錄好的朗讀（老師開放後才會出現）。讀的時候先想好：每一篇<b>主角遇到什麼難題？最震撼的畫面或對話是什麼？侯文詠學到了什麼？</b></p>";
+  var h = "<h2 class='sec'>一、 我的 3 篇閱讀清單</h2><p>按「📖 打開原文」就能在網頁上讀這一篇；也可以聽同班同學錄好的朗讀（老師開放後才會出現）。讀的時候先想好：每一篇<b>主角遇到什麼難題？最震撼的畫面或對話是什麼？侯文詠學到了什麼？</b></p>";
   ps.forEach(function(n, i){
-    h += "<div class='q'><div class='lab' style='font-size:26px'>故事"+["一","二","三"][i]+"："+esc(chName(n))+"　<span class='small'>書本 P."+CHP[n][0]+"–"+CHP[n][1]+"</span></div><div class='small'>"+esc(CH[n].b)+"</div><div id='aud"+n+"' class='small'>🎧 同學錄音：載入中…</div></div>";
+    h += "<div class='q'><div class='lab' style='font-size:26px'>故事"+["一","二","三"][i]+"："+esc(chName(n))+"　<span class='small'>書本 P."+CHP[n][0]+"–"+CHP[n][1]+"</span></div><div class='small'>"+esc(CH[n].b)+"</div><div class='btns' style='margin:8px 0'><button class='btn' onclick='openReader("+n+")'>📖 打開／收起原文</button></div><div id='rd"+n+"'></div><div id='aud"+n+"' class='small'>🎧 同學錄音：載入中…</div></div>";
   });
   h += "<div class='submitbox'><button class='btn' onclick=\"setTab('record')\">讀完了，下一步：③ 錄音 →</button></div>";
   return h;
@@ -457,38 +458,124 @@ function loadRead(){
   api("classAudio", {cls:ME.cls, seat:ME.seat, name:ME.name}).then(function(res){ LIB.audio = res && res.ok ? res : {open:false, list:[]}; show(); }).catch(function(){ LIB.audio = {open:false, list:[]}; show(); });
 }
 
+/* ---------- 篇章文字（從老師雲端讀取，只給自己選的篇） ---------- */
+var TXT = {};
+function loadText(ch){
+  if (TXT[ch] && TXT[ch].ok) return Promise.resolve(TXT[ch]);
+  var req = PREVIEW ? {password:TPW, ch:ch} : {cls:ME.cls, seat:ME.seat, name:ME.name, ch:ch};
+  if (PREVIEW && !TPW) return Promise.resolve({ok:false, error:"（老師預覽：到老師後台登入後，這裡會顯示原文）"});
+  return api("chText", req, 20000).then(function(res){ if (res && res.ok){ res.sents = splitSents(res.pages); TXT[ch] = res; } return res || {ok:false}; })
+    .catch(function(){ return {ok:false, error:"連不上伺服器，請重新整理再試一次"}; });
+}
+function splitSents(pages){
+  var out = [], paras = [], cur = null, prevEnd = true;
+  pages.forEach(function(p){
+    String(p.text).split(/\n+/).forEach(function(line, li){
+      line = line.trim(); if (!line) return;
+      if (/^\d+$/.test(line)){ paras.push({sec:line, page:p.page, s:[]}); cur = null; prevEnd = true; return; }
+      if (!(li === 0 && !prevEnd && cur)) { cur = {page:p.page, s:[]}; paras.push(cur); }
+      (line.match(/[^。！？!?…]*[。！？!?…]+[」』）)”]*|[^。！？!?…]+$/g) || [line]).forEach(function(t){ var o = {t:t, page:p.page, i:out.length}; out.push(o); cur.s.push(o); });
+      prevEnd = ENDP.test(line);
+    });
+  });
+  return {list:out, paras:paras};
+}
+function textHTML(t, pick){
+  var g = D().passage, a = pick && String(g.ch) === String(t.ch) && g.a != null ? Number(g.a) : -1, b = a >= 0 && g.b != null ? Number(g.b) : a;
+  var lastPage = 0;
+  return t.sents.paras.map(function(p){
+    var mark = p.page !== lastPage ? "<div class='pg'>P."+p.page+"</div>" : ""; lastPage = p.page;
+    if (p.sec) return mark + "<p style='text-indent:0;color:#b9772f;font-weight:700;text-align:center'>"+esc(p.sec)+"</p>";
+    return mark + "<p>"+p.s.map(function(o){
+      if (o.page !== lastPage){ lastPage = o.page; }
+      var on = o.i >= a && o.i <= b && a >= 0;
+      return pick ? "<span class='st"+(on?" on":"")+(o.i===a?" st-a":"")+"' onclick='selSent("+o.i+")'>"+esc(o.t)+"</span>" : esc(o.t);
+    }).join("")+"</p>";
+  }).join("");
+}
+function openReader(ch){
+  var box = $("#rd"+ch); if (!box) return;
+  if (box.dataset.open === "1"){ box.innerHTML = ""; box.dataset.open = ""; return; }
+  box.dataset.open = "1"; box.innerHTML = "<div class='reader'>📖 正在載入原文…</div>";
+  loadText(ch).then(function(t){
+    if (!t.ok){ box.innerHTML = "<div class='reader'><p class='err'>"+esc(t.error||"讀不到原文")+"</p></div>"; return; }
+    box.innerHTML = "<div class='reader noselect' oncontextmenu='return false'>"+textHTML(t, false)+"<p class='small center'>— 本篇完 —　讀完記得想想：主角的難題、最震撼的畫面、侯文詠學到了什麼。</p></div>";
+  });
+}
+function selSent(i){
+  var g = D().passage, t = TXT[g.ch]; if (!t) return;
+  if (g.a == null || g.b != null){ g.a = i; g.b = null; } else { if (i < g.a){ g.b = g.a; g.a = i; } else g.b = i; }
+  var b = g.b != null ? g.b : g.a, L = t.sents.list, txt = "";
+  for (var k=g.a;k<=b;k++) txt += L[k].t;
+  g.page = String(L[g.a].page); g.head = txt.replace(/\s/g,"").slice(0, 10); g.tail = txt.replace(/\s/g,"").slice(-10); g.chars = len(txt);
+  saveLocal();
+  var box = $("#psText"); if (box){ var y = box.scrollTop; box.innerHTML = textHTML(t, true); box.scrollTop = y; }
+  psSummary();
+}
+function psSummary(){
+  var el = $("#psSum"); if (!el) return; var g = D().passage;
+  if (g.a == null){ el.innerHTML = "<span class='small'>還沒選。先點這段的<b>第一句</b>，再點<b>最後一句</b>。</span>"; return; }
+  if (g.b == null){ el.innerHTML = "已選第一句（P."+esc(g.page)+"）。現在點這段的<b>最後一句</b>。"; return; }
+  var lines = Math.round((g.chars||0)/24), ok = ENDP.test(String(g.tail||""));
+  el.innerHTML = "✔ 已選：P."+esc(g.page)+"「"+esc(g.head)+"……"+esc(g.tail)+"」，共 "+(g.chars||0)+" 字，約 <b>"+lines+" 行</b>" +
+    (lines < 7 ? "　<span class='err'>有點短，再多選幾句（約 10 行）。</span>" : lines > 14 ? "　<span class='err'>有點長，約 10 行就好。</span>" : "　<span class='ok'>長度剛好</span>") +
+    (ok ? "" : "　<span class='err'>最後一句沒有停在句號、驚嘆號或問號，請改點到完整句子結束。</span>") +
+    "<div class='btns' style='margin-top:8px'><button class='btn sec' onclick='showPrompter()'>🔍 放大這一段，準備錄音</button><button class='btn sec' onclick='psReset()'>重新選</button></div>";
+}
+function psReset(){ var g = D().passage; g.a = null; g.b = null; g.head = ""; g.tail = ""; g.page = ""; g.chars = 0; saveLocal(); renderTask(); }
+function showPrompter(){
+  var g = D().passage, t = TXT[g.ch]; if (!t || g.a == null) return; var b = g.b != null ? g.b : g.a, L = t.sents.list, s = "";
+  for (var k=g.a;k<=b;k++) s += esc(L[k].t);
+  var el = $("#prompt"); if (el){ el.innerHTML = "<div class='prompter noselect'>"+s.replace(/\n/g,"")+"</div>"; el.scrollIntoView({behavior:"smooth"}); }
+}
+
 /* ---------- ③ 錄音 ---------- */
 var REC = {};
 var ENDP = /[。！？!?…][」』）)”]*$/;
 function tabRecord(){
   var ps = myPicks(); if (ps.length !== 3) return "<h2 class='sec'>一、 錄音</h2>" + needPick();
   var s = S(), w = W(), g = D().passage;
-  var h = "<h2 class='sec'>一、 從 3 篇裡挑一小段</h2><p>從你選的 3 篇裡，挑一段你最喜歡的，<b>大約 10 行</b>，<b>最後一定要停在完整的句子</b>（句號「。」、驚嘆號「！」或問號「？」）。</p>";
+  var h = "<h2 class='sec'>一、 從 3 篇裡挑一小段</h2><p>從你選的 3 篇裡，挑一段你最喜歡的，<b>大約 10 行</b>，<b>最後一定要停在完整的句子</b>（句號「。」、驚嘆號「！」或問號「？」）。選好後按「放大這一段」，看著放大的文字錄音。</p>";
   h += "<div class='q'><div class='lab'>1. 哪一篇</div><div>"+ps.map(function(n){ return "<button class='opt"+(String(g.ch)===String(n)?" on":"")+"' onclick='psSet(\"ch\","+n+");renderTask()'>"+esc(chName(n))+"</button>"; }).join("")+"</div></div>";
-  var rng = g.ch ? CHP[g.ch] : null;
-  h += "<div class='q'><div class='lab'>2. 從第幾頁開始"+(rng?"（這篇在 P."+rng[0]+"–"+rng[1]+"）":"")+"</div><input type='number' id='psPage' min='"+(rng?rng[0]:1)+"' max='"+(rng?rng[1]:300)+"' value='"+esc(g.page)+"' oninput='psSet(\"page\",this.value)' style='max-width:200px'></div>";
-  h += "<div class='q'><div class='lab'>3. 這段的開頭 5～10 個字</div><input type='text' id='psHead' maxlength='12' value='"+esc(g.head)+"' oninput='psSet(\"head\",this.value)' placeholder='照書上抄下開頭幾個字'></div>";
-  h += "<div class='q'><div class='lab'>4. 這段的最後 5～10 個字（要抄到句號、驚嘆號或問號）</div><input type='text' id='psTail' maxlength='12' value='"+esc(g.tail)+"' oninput='psSet(\"tail\",this.value);psCheck()' placeholder='例如：……他終於明白了。'><div id='psChk' class='small'></div></div>";
+  if (g.ch){
+    h += "<div class='q'><div class='lab'>2. 在原文上點選這一段：先點<b>第一句</b>，再點<b>最後一句</b>（約 10 行，最後一句要以「。！？」結束）</div><div id='psSum' style='margin:6px 0'></div><div class='reader pick noselect' id='psText' oncontextmenu='return false'>📖 正在載入原文…</div><div id='psManual'></div></div>";
+  }
+  h += "<div id='prompt'></div>";
   h += "<h2 class='sec'>二、 開場白（錄音一開始先唸）</h2><div class='q' style='font-size:26px'>「我是"+esc(clsName(w.cls))+" "+(w.seat||"")+" 號 "+esc(w.name)+"，我要朗讀《大醫院小醫師》"+(g.ch?esc(chName(Number(g.ch))):"〈＿＿〉")+"的一段。」</div>";
-  h += "<h2 class='sec'>三、 錄音</h2><div class='small'>小提醒：找安靜的地方，手機離嘴巴約 20 公分；看著書念，先唸開場白再唸段落；唸錯可以停一下重唸那句；唸完整段聽一遍再送出。10 行大約 1～2 分鐘。</div>";
+  h += "<h2 class='sec'>三、 錄音</h2><div class='small'>小提醒：找安靜的地方，手機離嘴巴約 20 公分；看著放大的段落唸，先唸開場白再唸段落；唸錯可以停一下重唸那句；唸完整段聽一遍再送出。10 行大約 1～2 分鐘。</div>";
   h += "<div class='rec'><button class='btn red' id='rcStart' onclick='recStart()'>🎙️ 開始錄音</button><button class='btn sec' id='rcPause' onclick='recPause()' disabled>⏸ 暫停</button><button class='btn sec' id='rcStop' onclick='recStop()' disabled>⏹ 停止</button><span class='timer' id='rcTime'>00:00</span><div class='meter'><i id='rcLvl'></i></div></div>";
   h += "<div id='rcOut'></div><p class='small'>或是用手機內建錄音 App 錄好，再選檔上傳：<label class='btn sec' style='font-size:20px;padding:4px 14px'>📁 選擇錄音檔<input type='file' id='rcFile' accept='audio/*' onchange='recFile(this)' style='display:none'></label> <span id='rcFileName'></span></p>";
   h += "<div class='submitbox'><button class='btn' id='upBtn' onclick='recUpload()' disabled>✅ 送出錄音</button><div id='upMsg' style='margin-top:8px'>" +
     (s.audio ? "<span class='ok'>🎉 已送出！老師收到了（"+esc(s.audio.time)+"）："+esc(chName(s.audio.ch))+" P."+s.audio.page+"「"+esc(s.audio.head)+"……"+esc(s.audio.tail)+"」</span><div class='small'>想重錄可以再錄一次、再送出，會取代舊的。</div>" : "<span class='small'>① 填好段落 ② 錄音、聽一遍 ③ 按「送出錄音」，看到「已送出」才算完成。</span>") + "</div></div>";
   return h;
 }
-function psSet(k, v){ D().passage[k] = k === "ch" ? String(v) : v; saveLocal(); }
+function psSet(k, v){ var g = D().passage; if (k === "ch"){ if (String(g.ch) !== String(v)){ g.a = null; g.b = null; g.page = ""; g.head = ""; g.tail = ""; g.chars = 0; } g.ch = String(v); } else g[k] = v; saveLocal(); }
+function manualHTML(g){ var rng = CHP[g.ch];
+  return "<p class='small'>讀不到原文時，改成手動填：</p><div class='lab'>從第幾頁開始（P."+rng[0]+"–"+rng[1]+"）</div><input type='number' id='psPage' value='"+esc(g.page)+"' oninput='psSet(\"page\",this.value)' style='max-width:200px'>" +
+    "<div class='lab'>這段的開頭 5～10 個字</div><input type='text' id='psHead' maxlength='12' value='"+esc(g.head)+"' oninput='psSet(\"head\",this.value)'>" +
+    "<div class='lab'>這段的最後 5～10 個字（要抄到句號、驚嘆號或問號）</div><input type='text' id='psTail' maxlength='12' value='"+esc(g.tail)+"' oninput='psSet(\"tail\",this.value);psCheck()'><div id='psChk' class='small'></div>"; }
 function psCheck(){ var el = $("#psChk"); if (!el) return; var t = String(D().passage.tail||"").trim(); el.innerHTML = !t ? "" : ENDP.test(t) ? "<span class='ok'>✔ 停在完整句子</span>" : "<span class='err'>最後要抄到句號、驚嘆號或問號，表示唸到完整的句子才停。</span>"; }
 function psValid(){
   var g = D().passage;
   if (!g.ch){ toast("請先選要唸哪一篇", true); return false; }
   var pg = Number(g.page), r = CHP[g.ch];
   if (!(pg >= r[0] && pg <= r[1])){ toast("頁碼要在 P."+r[0]+"–"+r[1]+" 之間", true); var e = $("#psPage"); if (e) e.focus(); return false; }
-  if (len(g.head) < 3){ toast("請先寫下這段的開頭幾個字再送出", true); var e2 = $("#psHead"); if (e2) e2.focus(); return false; }
-  if (!ENDP.test(String(g.tail||"").trim())){ toast("最後幾個字要抄到句號、驚嘆號或問號（唸到完整句子才停）", true); var e3 = $("#psTail"); if (e3) e3.focus(); return false; }
+  if (len(g.head) < 3){ toast("請先在原文上點選要唸的段落（第一句和最後一句）", true); var e2 = $("#psHead"); if (e2) e2.focus(); return false; }
+  if (!ENDP.test(String(g.tail||"").trim())){ toast("段落最後要停在句號、驚嘆號或問號（完整句子）", true); var e3 = $("#psTail"); if (e3) e3.focus(); return false; }
   return true;
 }
-function afterRecord(){ psCheck(); if (REC.blob) showRecOut(); }
+function afterRecord(){
+  if (REC.blob) showRecOut();
+  var g = D().passage; if (!g.ch) return;
+  psSummary();
+  loadText(Number(g.ch)).then(function(t){
+    var box = $("#psText"); if (!box) return;
+    if (!t.ok){ box.innerHTML = "<p class='err'>"+esc(t.error||"讀不到原文")+"</p>"; var m = $("#psManual"); if (m){ m.innerHTML = manualHTML(g); psCheck(); } return; }
+    box.innerHTML = textHTML(t, true);
+    var a = box.querySelector(".st-a"); if (a) box.scrollTop = a.offsetTop - box.offsetTop - 40;
+    if (g.a != null && g.b != null) showPrompter();
+  });
+}
 function fmtSec(t){ t = Math.round(t); return ("0"+Math.floor(t/60)).slice(-2)+":"+("0"+(t%60)).slice(-2); }
 function recStart(){
   if (!navigator.mediaDevices || !window.MediaRecorder){ toast("這個瀏覽器不能直接錄音，請用手機錄音 App 錄好再選檔上傳", true); return; }
@@ -745,6 +832,7 @@ function tDraw(){
   h += "<div class='card'><h2>教師工具</h2><div class='btns'>" +
     "<button class='btn green' onclick=\"go('screen')\">🖥️ 開大屏</button><button class='btn sec' onclick=\"go('preview')\">👀 預覽學生頁面</button>" +
     "<button class='btn amber' onclick='tToggleAudio("+(cls&&cls.openAudio?0:1)+")'>"+(cls&&cls.openAudio?"🔒 關閉全班收聽":"🔓 開放全班收聽錄音")+"</button>" +
+    "<button class='btn sec' onclick='tToggleText("+(cls&&cls.closeText?0:1)+")'>"+(cls&&cls.closeText?"📖 重新開放線上閱讀":"📕 關閉線上閱讀")+"</button>" +
     "<button class='btn sec' onclick='tCsv()'>⬇️ 匯出 CSV</button><button class='btn red' onclick='tClear()'>清除本班資料</button></div>" +
     "<p class='small'>錄音檔在你的雲端硬碟「以書映光錄音」資料夾；檔名含班級、座號、姓名、篇名、頁碼。用時少於 <input type='number' value='"+T.mins+"' style='width:80px' onchange='T.mins=Number(this.value)||3;tDraw()'> 分鐘的寫作會標 ⚠（只是提醒，請老師確認）。「標準」欄是電腦依字數初判，內容是否符合原著請老師判斷。</p></div>";
   h += "<div class='card'><h2>學生作品一覽</h2><div class='scroll'><table class='t'><tr><th>座號</th><th>姓名</th><th>選的 3 篇</th><th>錄音段落</th><th>寫作</th><th>標準</th><th>動作</th></tr>";
@@ -781,6 +869,7 @@ function tDel(seat, field){
   api("delStudent", {password:TPW, cls:T.cls, seat:seat, field:field}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); });
 }
 function tToggleAudio(v){ api("setSetting", {password:TPW, key:"公開錄音_"+T.cls, value:String(v)}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); }); }
+function tToggleText(v){ if (v && !confirm("關閉後，學生就看不到網頁上的原文。確定關閉？")) return; api("setSetting", {password:TPW, key:"關閉閱讀_"+T.cls, value:String(v)}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); }); }
 function tClear(){
   if (!confirm("確定清除 "+clsName(T.cls)+" 的全部資料？（錄音檔不會刪除）")) return;
   if (prompt("請再輸入一次班級代號 "+T.cls+" 確認") !== T.cls) return;
