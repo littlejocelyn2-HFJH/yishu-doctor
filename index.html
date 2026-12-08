@@ -112,6 +112,7 @@ input[type=checkbox]{width:28px;height:28px;vertical-align:middle;accent-color:v
 .ms p{margin:.2em 0;text-indent:2em}
 .ms .intro{background:#f6f9f7;border-radius:8px;padding:10px 14px}
 /* 檢核 */
+.judge{border:2px solid #c9d8ea;border-radius:10px;padding:14px;margin-top:12px;background:#fff}.judge li{margin:6px 0}
 .rub{width:100%;border-collapse:collapse;font-size:20px}
 .rub td,.rub th{border:1px solid var(--bd);padding:8px;vertical-align:top;background:#fff}
 .rub th{background:#f0ebe1}
@@ -676,7 +677,10 @@ function essaySend(){
 function likeTitle(t){ if (t >= 10) return "👑 首席主治醫師級・入選校隊投稿"; if (t >= 7) return "🩺 資深住院醫師級"; if (t >= 4) return "📋 實習小醫師級"; return "還沒完成評分"; }
 function tabCheck(){
   var c = D().check, tot = c.reduce(function(a,b){ return a+b; }, 0), all = c.every(function(x){ return x > 0; });
-  var h = "<h2 class='sec'>一、 按讚級自我檢核表</h2><p>每一列點一格（1～3 讚），系統自動加總。</p><table class='rub'><tr><th>向度</th><th>👍 1 讚</th><th>👍👍 2 讚</th><th>👍👍👍 3 讚</th></tr>";
+  var h = "<h2 class='sec'>一、 官方審閱標準練習</h2><p>正式投稿的審閱標準：<b>優良</b>＝能重點描述 3 個書中故事，並清楚說明作者在每一個故事中學到的事。每位同學都可以練習：寫完按下面的按鈕，系統會對照標準告訴你現在是哪一級、還可以怎麼改，<b>可以一直改、一直檢查</b>。</p>" +
+    (D().essay.mode === "A" ? "<p class='hint'>你現在是「模式 A」（只寫 1 個故事）。想挑戰投稿標準，到「⑥ 寫作」切換到「模式 B」寫滿 3 個故事。</p>" : "") +
+    "<div class='center'><button class='btn' onclick='doJudge()'>🔍 用審閱標準檢查我的稿子</button></div><div id='judgeBox'>"+(JUDGE_SHOW?judgeHTML():"")+"</div>";
+  h += "<h2 class='sec'>二、 按讚級自我檢核表</h2><p>每一列點一格（1～3 讚），系統自動加總。</p><table class='rub'><tr><th>向度</th><th>👍 1 讚</th><th>👍👍 2 讚</th><th>👍👍👍 3 讚</th></tr>";
   RUB.forEach(function(r, i){ h += "<tr><th>"+(i+1)+". "+r[0]+"</th>"+r[1].map(function(t, j){ return "<td class='pick"+(c[i]===j+1?" on":"")+"' onclick='pick("+i+","+(j+1)+")'>"+esc(t)+"</td>"; }).join("")+"</tr>"; });
   h += "</table><p class='center'>合計 <span class='likes'>"+tot+" 讚</span>　"+(all?"<b>"+likeTitle(tot)+"</b>":"<span class='small'>四列都點完才會顯示稱號</span>")+"</p>";
   h += "<p class='small center'>10–12 讚：👑 首席主治醫師級（可爭取入選校隊投稿）｜7–9 讚：🩺 資深住院醫師級｜4–6 讚：📋 實習小醫師級</p>";
@@ -684,6 +688,53 @@ function tabCheck(){
   return h;
 }
 function pick(i, v){ D().check[i] = v; saveLocal(); renderTask(); }
+/* 官方審閱標準練習：用自己的稿子對照，可無限次練習 */
+var JUDGE_SHOW = false;
+function judge(e){
+  var seen = {}, rows = [], stories = 0, allClear = true, allFocus = true, missLearn = false;
+  for (var i=0;i<3;i++){
+    var x = e.events[i] || ev(), sc = len(x.scene), le = len(x.learn), dup = x.ch && seen[x.ch];
+    var story = !x.ch ? "none" : dup ? "dup" : sc >= 50 ? "focus" : sc >= 20 ? "brief" : "none";
+    if (x.ch) seen[x.ch] = 1;
+    var tie = /作者|侯文詠|他|醫師|醫生|學到|明白|懂得|體會|發現|知道|原來/.test(x.learn);
+    var learn = le >= 30 && tie ? "clear" : le >= 10 ? "brief" : "none";
+    if (story === "focus" || story === "brief") stories++;
+    if (story !== "focus") allFocus = false;
+    if (learn !== "clear") allClear = false;
+    if (learn === "none" && story !== "none" && story !== "dup") missLearn = true;
+    rows.push({i:i, ch:x.ch, story:story, learn:learn, sc:sc, le:le});
+  }
+  var level = (stories < 3 || missLearn || rows.some(function(r){ return r.learn === "none"; })) ? "fail" : (allFocus && allClear) ? "great" : "ok";
+  return {level:level, rows:rows, stories:stories};
+}
+function judgeHTML(){
+  var e = D().essay, j = judge(e), nums = ["一","二","三"];
+  var LV = {great:["🏅 優良","能重點描述 3 個書中故事，也清楚說明作者在每個故事學到的事。"], ok:["✅ 入選","3 個故事都有寫到，但有些地方寫得比較簡略，或「作者學到的事」和故事的關聯還不夠清楚。"], fail:["⚠️ 未符合格式","故事不足 3 個，或缺少「作者學到什麼」的說明。"]};
+  var mark = {focus:"✔ 重點描述", brief:"△ 有描述但較簡略", none:"✘ 還沒寫", dup:"✘ 和前面的故事重複", clear:"✔ 說得清楚", "brief2":"△ 太簡略或關聯較弱", none2:"✘ 缺少"};
+  var h = "<div class='judge'><p class='center' style='font-size:30px;margin:6px 0'><b>"+LV[j.level][0]+"</b></p><p class='center'>"+LV[j.level][1]+"</p>";
+  h += "<table class='rub'><tr><th>故事</th><th>章節</th><th>書中故事（關鍵場景）</th><th>作者學到的事</th></tr>";
+  j.rows.forEach(function(r){
+    h += "<tr><th>事件"+nums[r.i]+"</th><td>"+(r.ch?esc(chName(Number(r.ch))):"—")+"</td><td>"+mark[r.story]+"（"+r.sc+" 字）</td><td>"+(r.learn==="clear"?mark.clear:r.learn==="brief"?mark.brief2:mark.none2)+"（"+r.le+" 字）</td></tr>";
+  });
+  h += "</table><h3>👉 下一步可以這樣改</h3><ul>";
+  var tips = [];
+  j.rows.forEach(function(r){
+    var n = "事件"+nums[r.i];
+    if (!r.ch) tips.push(n+"：先選出自哪一章，正式投稿要寫 3 個<b>不同</b>的故事。");
+    else if (r.story === "dup") tips.push(n+"：和前面選了同一章，換一個故事。可以到「④ 閱讀點播」聽同學的錄音找靈感。");
+    else if (r.story !== "focus") tips.push(n+"：把關鍵場景寫具體一點：誰、在哪裡、發生什麼事、說了什麼話（建議 50 字以上）。");
+    if (r.ch && r.story !== "dup" && r.learn !== "clear") tips.push(n+"：用「這件事讓侯文詠明白＿＿」寫出作者學到的事，並說明是故事裡哪件事讓他明白的（建議 30 字以上）。");
+  });
+  if (!tips.length) tips.push("三個故事都達到優良的寫法了！再檢查內容有沒有和書中情節不符，就可以送出。");
+  h += tips.map(function(t){ return "<li>"+t+"</li>"; }).join("") + "</ul>";
+  h += "<p class='small'>電腦只能檢查「有沒有寫、寫得夠不夠」；故事內容是否和書中相符，最後由老師判斷。</p></div>";
+  return h;
+}
+function doJudge(){
+  var e = D().essay;
+  if (!e.events.some(function(x){ return x.ch || len(x.scene) || len(x.learn); })){ toast("請先到「⑥ 寫作」寫下至少一個故事再來檢查", true); return; }
+  JUDGE_SHOW = true; renderTask(); var el = $("#judgeBox"); if (el) el.scrollIntoView({behavior:"smooth"});
+}
 
 /* ---------- ⑦ 我的稿件 ---------- */
 function manuscript(e, w){
