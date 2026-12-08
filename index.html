@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <style>
 :root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
 *{box-sizing:border-box}
@@ -210,6 +210,33 @@ h1,h2,h3{color:var(--navy)}
 .qrbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.qrbox .qr{width:170px;height:170px;background:#fff;padding:8px;border-radius:14px;border:2px solid var(--bd)}.qrbox.big{background:#fff;border-radius:24px;padding:16px 24px;margin:18px 0;font-size:28px}.qrbox.big .qr{width:240px;height:240px}
 .screen .nums div,.top3 > div{border-radius:24px;border:0;box-shadow:0 4px 14px #1f706818}
 .bars .bar i{background:var(--green)}
+
+/* ===== 字級再放大 ===== */
+html,body{font-size:26px;line-height:1.8}
+.small,.status,.cnt,.tags span,.chcard .no,.badge,.wall .by,.prompter .pg,.reader .pg{font-size:21px}
+h1{font-size:52px} h2{font-size:36px} h3{font-size:30px}
+.btn{font-size:26px;padding:12px 26px}
+.btn.big{font-size:30px;padding:18px 34px}
+.submitbox .btn{font-size:32px;padding:18px 50px}
+.tabs button{font-size:25px;padding:8px 20px}
+input[type=text],input[type=number],select,textarea{font-size:26px}
+input[type=checkbox]{width:32px;height:32px}
+.hint{font-size:23px}
+.frame{font-size:22px}
+.opt{font-size:25px}
+.chcard .nm{font-size:31px} .chcard .bl{font-size:23px}
+.reader{font-size:28px;line-height:2.1}
+.prompter{font-size:34px;line-height:2.1}
+.rub{font-size:23px} table.t{font-size:22px}
+.q > .lab{font-size:27px}
+.mc{font-size:27px}
+.capsule h1{font-size:54px} .capsule .kick{font-size:21px} .bigname{font-size:64px} .searchpill{font-size:27px}
+.bubble{font-size:25px;width:200px;height:200px}
+.resume{font-size:24px}
+header.top .brand{font-size:28px} header.top .who{font-size:21px}
+.pv button{font-size:21px}
+.qrbox{font-size:26px}
+@media (max-width:640px){html,body{font-size:24px}header.top .brand{font-size:22px}h1{font-size:38px}h2{font-size:30px}.capsule h1{font-size:38px}.bigname{font-size:44px}.searchpill{font-size:21px}.reader{font-size:26px}.prompter{font-size:30px}.tabs button{font-size:22px;padding:6px 14px}}
 </style>
 </head>
 <body>
