@@ -5,7 +5,7 @@ window.YS_CONFIG = {
   /* 學校名稱（印在稿件署名） */
   school: "",
   /* 沒連上後端時，登記用的班級清單 */
-  classes: ["902"],
+  classes: ["701","902"],
   /* 作品分享用 Padlet；留空就隱藏按鈕 */
   padlet: "https://padlet.com/littlejocelyn2/breakout-room/YQjo4KknLXQ94DwL-Dl7yzEE7qywQznAm",
   /* 各章「📖 文字選讀」連結（例如雲端章節文字檔的分享連結），沒有就留空 */

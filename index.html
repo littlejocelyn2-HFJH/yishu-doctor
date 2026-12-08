@@ -180,7 +180,7 @@ var CH = [null,
  {t:"子不語", b:"鬧鬼病床、十八聖筊與午夜十二點大出血，科學與神明預言的生死拔河！"},
  {t:"人子", b:"算計董事會的企業家子女 vs. 拚死想看孩子一眼的產婦，什麼才是愛？"},
  {t:"遠方的燈", b:"十二年的瑪格麗特花與一場生日會，在夜色中看見指引方向的燈火"}];
-var SEGS = [[1,1,8,11],[1,2,12,15],[1,3,16,19],[2,1,22,26],[2,2,27,31],[2,3,32,37],[3,1,40,43],[3,2,44,47],[3,3,48,51],[3,4,52,55],[3,5,56,61],[4,1,64,67],[4,2,68,71],[4,3,72,75],[4,4,76,80],[4,5,81,84],[5,1,86,90],[5,2,91,95],[5,3,96,100],[5,4,101,106],[6,1,108,112],[6,2,113,117],[6,3,118,122],[6,4,123,128],[7,1,130,134],[7,2,135,139],[7,3,140,143],[7,4,144,147],[7,5,148,152],[8,1,154,159],[8,2,160,164],[8,3,165,169],[8,4,170,175],[9,1,178,182],[9,2,183,188],[9,3,189,193],[9,4,194,198],[9,5,199,203],[9,6,204,209],[10,1,212,215],[10,2,216,219],[10,3,220,223]];
+var SEGS = [[1,1,8,13],[1,2,14,19],[2,1,22,29],[2,2,30,37],[3,1,40,49],[3,2,50,61],[4,1,64,73],[4,2,74,84],[5,1,86,95],[5,2,96,106],[6,1,108,117],[6,2,118,128],[7,1,130,134],[7,2,135,139],[7,3,140,143],[7,4,144,147],[7,5,148,152],[8,1,154,159],[8,2,160,164],[8,3,165,169],[8,4,170,175],[9,1,178,182],[9,2,183,188],[9,3,189,193],[9,4,194,198],[9,5,199,203],[9,6,204,209],[10,1,212,215],[10,2,216,219],[10,3,220,223]];
 var LOCAL_CODE = {1:"F",2:"C",3:"H",4:"A",5:"J",6:"D",7:"B",8:"G",9:"E",10:"I"};
 var TABS = [["draw","① 抽籤分配"],["record","② 錄音上傳"],["rules","③ 投稿規則"],["library","④ 閱讀點播"],["vote","⑤ 推坑排行"],["write","⑥ 寫作"],["check","⑦ 自我檢核"],["mine","⑧ 我的稿件"]];
 var FIELDS = [["scene","關鍵場景與對話簡述"],["learn","作者在這個故事學到的事"],["example","生活中的具體例子"],["reflect","回應與反思"]];
@@ -329,7 +329,7 @@ function renderHome(){
   $("#app").innerHTML = header() + "<div class='wrap'>" +
    "<div class='hero'><div class='small'>臺北市深耕閱讀「以書映光」115 年 11–12 月指定書目</div>" +
    "<h1>侯文詠《大醫院小醫師》<br>有聲接力 × 以書映光創作任務</h1>" +
-   "<div class='tags'><span>🎲 每人抽一段約 5 分鐘</span><span>🎙️ 線上錄音上傳</span><span>✍️ 三層結構寫作鷹架</span><span>🖨️ 一鍵生成投稿 PDF</span><span>📱 手機電腦皆可</span><span>⏰ 截稿 "+esc(CFG.deadline||"")+"</span></div>" +
+   "<div class='tags'><span>🎲 每人抽一支籤、唸半章</span><span>🎙️ 線上錄音上傳</span><span>✍️ 三層結構寫作鷹架</span><span>🖨️ 一鍵生成投稿 PDF</span><span>📱 手機電腦皆可</span><span>⏰ 截稿 "+esc(CFG.deadline||"")+"</span></div>" +
    welcome + last +
    "<div class='btns' style='margin-top:18px'><button class='btn big' onclick=\"go('task')\">"+mainBtn+"</button><button class='btn big sec' onclick=\"go('scores')\">老師入口</button></div></div>" +
    "<div class='card'><h2>任務步驟</h2><ol class='steps'>" +
@@ -420,7 +420,7 @@ var REC = {};
 function announce(d, w){ return "《大醫院小醫師》，故事 <b>"+esc(d.code)+"</b>（第 <b>"+cnNum(d.part)+"</b> 段），由"+esc(clsName(w.cls))+"<b>"+esc(w.name)+"</b>為大家朗讀。"; }
 function tabDraw(){
   var s = S(), w = W();
-  var h = "<h2 class='sec'>一、 籤筒</h2><p>全班一起分配全書的朗讀段落：每支籤代表一段約 4～6 分鐘的原文。<b>每支籤只能被抽一次</b>，抽過的籤會變灰色，所以每位同學拿到的段落都不一樣，不會重複；抽到後就不能換。</p>" +
+  var h = "<h2 class='sec'>一、 籤筒</h2><p>全班一起分配全書的朗讀段落：每支籤代表半章原文（約 7～13 分鐘）。<b>每支籤只能被抽一次</b>，抽過的籤會變灰色，所以每位同學拿到的段落都不一樣，不會重複；抽到後就不能換。</p>" +
     "<div class='pool' id='pool'>載入籤筒中…</div><p class='small' id='poolCnt'></p>";
   if (!s.draw){
     h += "<div class='drawbox'><div class='slot' id='slot'>？？？</div><button class='btn big amber' id='drawBtn' onclick='doDraw()'>🎲 抽出我的籤</button><div id='drawMsg'></div></div>";
@@ -448,7 +448,7 @@ function tabRecord(){
   return h;
 }
 function doDraw(){
-  if (PREVIEW){ var i = Math.floor(Math.random()*SEGS.length), g = SEGS[i]; PV.server.draw = {idx:i, chapter:g[0], title:CH[g[0]].t, part:g[1], from:g[2], to:g[3], code:LOCAL_CODE[g[0]], total:SEGS.filter(function(x){ return x[0]===g[0]; }).length}; return spin(function(){ renderTask(); }); }
+  if (PREVIEW){ var i = Math.floor(Math.random()*12), g = SEGS[i]; PV.server.draw = {idx:i, chapter:g[0], title:CH[g[0]].t, part:g[1], from:g[2], to:g[3], code:LOCAL_CODE[g[0]], total:SEGS.filter(function(x){ return x[0]===g[0]; }).length}; return spin(function(){ renderTask(); }); }
   $("#drawBtn").disabled = true;
   var p = api("draw", {cls:ME.cls, seat:ME.seat, name:ME.name});
   spin(function(){
@@ -462,7 +462,7 @@ var POOLT = null;
 function loadPool(){
   clearTimeout(POOLT);
   var w = W(); var el = $("#pool"); if (!el) return;
-  var p = PREVIEW ? Promise.resolve({ok:true, all:SEGS.map(function(x,i){ return i; }), taken:[]}) : api("pool", {cls:w.cls});
+  var p = PREVIEW ? Promise.resolve({ok:true, all:SEGS.map(function(x,i){ return i; }).filter(function(i){ return SEGS[i][0] <= 6; }), taken:[]}) : api("pool", {cls:w.cls});
   p.then(function(res){
     var el2 = $("#pool"); if (!el2 || !res || !res.ok) return;
     var mine = S().draw ? S().draw.idx : -1, taken = {}; (res.taken||[]).forEach(function(i){ taken[i] = 1; });
@@ -472,7 +472,7 @@ function loadPool(){
     if (curTab() === "draw" && route() !== "home") POOLT = setTimeout(loadPool, 10000);
   }).catch(function(){ var el3 = $("#pool"); if (el3) el3.textContent = "暫時讀不到籤筒，請重新整理"; });
 }
-function spin(cb){ var el = $("#slot"), n = 0, L = "ABCDEFGHIJ"; var t = setInterval(function(){ if (el) el.textContent = "籤號 "+("0"+(1+Math.floor(Math.random()*SEGS.length))).slice(-2); if (++n > 16){ clearInterval(t); cb(); } }, 90); }
+function spin(cb){ var el = $("#slot"), n = 0, L = "ABCDEFGHIJ"; var t = setInterval(function(){ if (el) el.textContent = "籤號 "+("0"+(1+Math.floor(Math.random()*12))).slice(-2); if (++n > 16){ clearInterval(t); cb(); } }, 90); }
 function afterRecord(){
   var s = S(); if (!s.draw) return;
   var box = $("#prompter");
@@ -513,7 +513,7 @@ function recFile(inp){
 function showRecOut(){
   var o = $("#rcOut"); if (!o || !REC.blob) return;
   var mb = (REC.blob.size/1024/1024).toFixed(1);
-  var warn = REC.sec && REC.sec < 180 ? "<div class='hint'>錄音只有 "+fmtSec(REC.sec)+"，段落大約要 4～6 分鐘，確定有唸完嗎？</div>" : "";
+  var warn = REC.sec && REC.sec < 300 ? "<div class='hint'>錄音只有 "+fmtSec(REC.sec)+"，段落大約要 7～13 分鐘，確定有唸完嗎？</div>" : "";
   o.innerHTML = "<p>🎧 先聽一遍（"+(REC.sec?fmtSec(REC.sec)+"，":"")+mb+" MB）：</p><audio controls style='width:100%' src='"+URL.createObjectURL(REC.blob)+"'></audio>"+warn;
   var b = $("#upBtn"); if (b) b.disabled = false;
 }
