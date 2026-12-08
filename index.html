@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <style>
 :root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
 *{box-sizing:border-box}
@@ -243,6 +243,12 @@ textarea.big.learn{min-height:400px}
 textarea.big::placeholder{color:#8aa9a3}
 .guide{background:#f6fbfa;border-left:6px solid var(--green);border-radius:8px;padding:10px 16px;margin:8px 0;font-size:24px}
 .guide ol{margin:4px 0 0;padding-left:1.6em}.guide li{margin:2px 0}
+
+.sub{font-weight:700;color:var(--navy);margin:12px 0 4px;font-size:24px}
+.fill{font-family:"Noto Serif TC",serif;font-size:27px;line-height:2.4;background:#fff;border:1px dashed #9fd3c8;border-radius:10px;padding:8px 16px}
+input.blank{display:inline-block;width:6em;min-width:4em;border:0;border-bottom:3px solid var(--green);border-radius:0;background:#effaf7;padding:0 6px;margin:0 4px;font-size:26px;color:#0f4c45;font-weight:700;vertical-align:baseline}
+input.blank:focus{background:#fff8d6;border-bottom-color:var(--amber)}
+input.blank::placeholder{color:#9bbab4;font-weight:400;font-size:20px}
 </style>
 </head>
 <body>
@@ -480,11 +486,11 @@ function renderTask(){
     "<div class='tabs noprint'>"+bar+"</div><div class='paper'>"+body+"</div></div>";
   if (t === "pick" && !PUBLIC) loadPublic();
   if (t === "read") loadRead();
-  if (t === "write") document.querySelectorAll("textarea.big").forEach(grow);
+  if (t === "write"){ document.querySelectorAll("textarea.big").forEach(grow); document.querySelectorAll("input.blank").forEach(fitB); for (var ii=0;ii<3;ii++) ["scene","learn","link"].forEach(function(k){ showCnt(k, ii); }); }
   if (t === "record") afterRecord();
 }
 var RESUME = false, lastY = 0;
-function fieldName(id){ var m = /^t_(scene|learn|link)(\d)$/.exec(id||""); if (m) return "故事"+["一","二","三"][Number(m[2])]+"・步驟 "+({scene:1,learn:2,link:3})[m[1]]; return ""; }
+function fieldName(id){ var m = /^[tb]_(scene|learn|link)(\d)/.exec(id||""); if (m) return "故事"+["一","二","三"][Number(m[2])]+"・步驟 "+({scene:1,learn:2,link:3})[m[1]]; return ""; }
 document.addEventListener("focusin", function(e){ var t = e.target; if (PREVIEW || route() !== "task" || !t.id || !/^(TEXTAREA|INPUT)$/.test(t.tagName) || !t.closest(".paper") || (API && !cloudLoaded)) return; DRAFT.last = {tab:curTab(), time:new Date().toLocaleString("zh-TW",{hour12:false}), field:t.id, y:window.scrollY}; saveLocal(); });
 window.addEventListener("scroll", function(){ if (PREVIEW || route() !== "task" || !DRAFT.last) return; var y = Math.round(window.scrollY); if (Math.abs(y - lastY) < 200) return; lastY = y; DRAFT.last.y = y; sv("ys_draft", DRAFT); }, {passive:true});
 function doResume(){
@@ -536,7 +542,7 @@ function pickTick(n){
   if (i >= 0) p.splice(i, 1); else { if (p.length >= 3){ toast("最多選 3 篇，先點掉一篇再換", true); return; } p.push(n); }
   syncEvents(); saveLocal(); renderTask();
 }
-function syncEvents(){ var d = D(); d.picks.forEach(function(c, i){ if (String(d.essay.events[i].ch) !== String(c)) d.essay.events[i].ch = String(c); }); }
+function syncEvents(){ var d = D(); d.picks.forEach(function(c, i){ var x = d.essay.events[i]; if (String(x.ch) !== String(c)){ x.ch = String(c); if (x.sceneM != null) ["scene","learn","link"].forEach(function(k){ x[k] = compose(x, k); }); } }); }
 function pickSend(){
   var p = D().picks;
   if (p.length !== 3){ toast("請剛好選 3 篇再送出（目前 "+p.length+" 篇）", true); return; }
@@ -752,24 +758,28 @@ function lacks(e){
 /* 只算學生自己寫的字：扣掉句型原本的字、底線與「（寫出動作或對話）」這類說明 */
 function ownLen(text, k, ch){
   var t = String(text||"");
-  if (FRAMES[k]) frameOf(k, ch).split(/＿+/).forEach(function(seg){ seg = seg.replace(/\s/g,""); if (seg.length >= 2){ var i = t.replace(/\s/g,"").indexOf(seg); if (i >= 0){ t = t.replace(/\s/g,""); t = t.slice(0, i) + t.slice(i + seg.length); } } });
+  if (FRAMES[k]) frameParts(k, ch).forEach(function(seg){ seg = seg.replace(/\s/g,""); if (seg.length >= 2){ var i = t.replace(/\s/g,"").indexOf(seg); if (i >= 0){ t = t.replace(/\s/g,""); t = t.slice(0, i) + t.slice(i + seg.length); } } });
   return len(t.replace(/[＿_]+/g, "").replace(/（寫出動作或對話）/g, ""));
 }
 function essayLen(e){ var s = len(e.intro) + len(e.ending); for (var i=0;i<3;i++){ var x = e.events[i]; FIELDS.forEach(function(f){ s += ownLen(x[f[0]], f[0], x.ch); }); } return s; }
 function tabWrite(){
   var ps = myPicks(); if (ps.length !== 3) return "<h2 class='sec'>一、 寫作</h2>" + needPick();
   syncEvents();
-  var d = D(), e = d.essay, w = W(), L = d.firstSubmitted ? lacks(e) : {};
+  var d = D(), e = d.essay, w = W(); e.events.forEach(migrateEv); var L = d.firstSubmitted ? lacks(e) : {};
   var hint = function(k){ return "<div class='hint'><b>💡 提示：</b>"+esc(HINTS[k])+"</div>"; };
   var nums = ["一","二","三"];
-  var h = "<p>每一篇故事都照三步寫：<b>步驟 1 重點描述故事</b>、<b>步驟 2 作者學到的事</b>（這兩步必寫），<b>步驟 3 以書映光</b>可以選寫。不會開頭時，按「✏️ 套用句型」把句型放進格子裡，再把＿＿換成你的內容。</p>";
+  var h = "<p>每一篇故事都照三步寫：<b>步驟 1 重點描述故事</b>、<b>步驟 2 作者學到的事</b>（這兩步必寫），<b>步驟 3 以書映光</b>可以選寫。每一步先填好句型的空格當開頭，再在下面的大格子<b>接著往下寫</b>；字數只算你自己寫的字。</p>";
   for (var i=0;i<3;i++){
     var x = e.events[i];
     h += "<h2 class='sec'>"+cnNum(i+1)+"、 故事"+nums[i]+"："+esc(chName(Number(x.ch)))+"</h2>";
     FIELDS.forEach(function(f, j){
-      h += "<div class='q'><div class='lab'>步驟 "+(j+1)+"："+f[1]+"</div><div class='frame'>句型：「"+esc(frameOf(f[0], x.ch))+"」　<button class='btn sec' style='font-size:19px;padding:2px 10px' onclick='useFrame("+i+",\""+f[0]+"\")'>✏️ 套用句型</button></div>" +
-        "<div class='guide'><b>✍️ 想一想，把答案寫進去：</b><ol>"+GUIDE[f[0]].map(function(g){ return "<li>"+g+"</li>"; }).join("")+"</ol></div>" +
-        "<textarea class='big "+f[0]+"' id='t_"+f[0]+i+"' oninput='upd(\""+f[0]+"\","+i+",this.value);grow(this)' placeholder='"+(f[0]==="link"?"（選寫）":"")+esc(PH[f[0]])+"'>"+esc(x[f[0]])+"</textarea>"+cnt(ownLen(x[f[0]], f[0], x.ch), TARGET[f[0]], f[0], i)+(L[f[0]+i]?hint(f[0]):"")+"</div>";
+      var k = f[0], B = x[k+"B"] || [], parts = frameParts(k, x.ch);
+      h += "<div class='q'><div class='lab'>步驟 "+(j+1)+"："+f[1]+"</div>" +
+        "<div class='guide'><b>✍️ 想一想：</b><ol>"+GUIDE[k].map(function(g){ return "<li>"+g+"</li>"; }).join("")+"</ol></div>" +
+        "<div class='sub'>① 先把空格填好，當作開頭（不想用句型可以跳過）</div><div class='fill'>"+parts.map(function(p, jj){ return esc(p) + (jj < parts.length-1 ? "<input class='blank' type='text' maxlength='40' id='b_"+k+i+"_"+jj+"' value='"+esc(B[jj]||"")+"' placeholder='"+esc((BLANK_PH[k]||[])[jj]||"")+"' oninput='updB(\""+k+"\","+i+","+jj+",this.value);fitB(this)'>" : ""); }).join("")+"</div>" +
+        "<div class='sub'>② 接著往下寫（空白的格子，盡量寫滿）</div>" +
+        "<textarea class='big "+k+"' id='t_"+k+i+"' oninput='updM(\""+k+"\","+i+",this.value);grow(this)' placeholder='"+(k==="link"?"（選寫）":"")+esc(PH[k])+"'>"+esc(x[k+"M"]||"")+"</textarea>" +
+        "<div class='cnt' id='c_"+k+i+"' data-t='"+TARGET[k]+"'></div>"+(L[k+i]?hint(k):"")+"</div>";
     });
   }
   h += "<h2 class='sec'>四、 封面與總結（可以最後再寫）</h2>";
@@ -783,12 +793,19 @@ function tabWrite(){
 }
 function grow(el){ el.style.height = "auto"; el.style.height = Math.max(el.scrollHeight + 6, el.dataset.min ? Number(el.dataset.min) : 0) + "px"; }
 function frameOf(k, ch){ return FRAMES[k].replace("〈＿＿〉", ch ? chName(Number(ch)) : "〈＿＿〉"); }
-function useFrame(i, k){
-  var x = D().essay.events[i], t = frameOf(k, x.ch);
-  if (x[k].trim() && !confirm("格子裡已經有字了，要把句型加在最後面嗎？")) return;
-  x[k] = x[k].trim() ? x[k] + "\n" + t : t; saveLocal();
-  var el = $("#t_"+k+i); if (el){ el.value = x[k]; grow(el); el.focus(); var p = el.value.indexOf("＿"); if (p >= 0) el.setSelectionRange(p, p+1); refreshCount(); }
+var BLANK_PH = {scene:["什麼樣的","寫出動作或對話"], learn:["什麼事","什麼道理"], link:["哪一件事","怎麼想、怎麼做","什麼"]};
+function frameParts(k, ch){ return frameOf(k, ch).replace("（寫出動作或對話）", "").split(/＿+/); }
+function compose(x, k){
+  var B = x[k+"B"] || [], M = x[k+"M"] || "", parts = frameParts(k, x.ch);
+  var head = B.some(function(v){ return v && v.trim(); }) ? parts.map(function(p, j){ return p + (j < parts.length-1 ? ((B[j]||"").trim() || "＿＿") : ""); }).join("") : "";
+  return head + M;
 }
+function partLen(x, k){ return len((x[k+"B"]||[]).join("")) + len(x[k+"M"]||""); }
+function migrateEv(x){ ["scene","learn","link"].forEach(function(k){ if (x[k+"M"] == null && !x[k+"B"]){ x[k+"M"] = String(x[k]||"").replace(/＿+/g, ""); x[k+"B"] = []; if (!ownLen(x[k], k, x.ch)) x[k+"M"] = ""; } x[k] = compose(x, k); }); }
+function fitB(el){ var n = Math.max(len(el.value), len(el.placeholder), 3); el.style.width = Math.min(n * 1.15 + 1.2, 22) + "em"; }
+function updB(k, i, j, v){ var x = D().essay.events[i]; x[k+"B"] = x[k+"B"] || []; x[k+"B"][j] = v; x[k] = compose(x, k); saveLocal(); showCnt(k, i); }
+function updM(k, i, v){ var x = D().essay.events[i]; x[k+"M"] = v; x[k] = compose(x, k); saveLocal(); showCnt(k, i); }
+function showCnt(k, i){ var c = $("#c_"+k+i); if (c){ var t = Number(c.dataset.t)||0, n = partLen(D().essay.events[i], k); c.textContent = cntText(n, t); c.classList.toggle("good", n>=t); } var el = $("#totLen"); if (el) el.textContent = essayLen(D().essay); }
 function cntText(n, t){ return "自己寫的 "+n+" 字（句型的字不算；建議約 "+t+" 字）"+(n>=t?" ✔":""); }
 function cnt(n, t, k, i){ if (typeof n === "string") n = len(n); return "<div class='cnt"+(n>=t?" good":"")+"' data-t='"+t+"'"+(k?" data-k='"+k+"' data-i='"+i+"'":"")+">"+cntText(n, t)+"</div>"; }
 function updTop(k, v){ D().essay[k] = v; saveLocal(); refreshCount(); }
@@ -801,14 +818,15 @@ function submitBox(){
 }
 function essaySend(){
   var d = D(), e = d.essay;
+  e.events.forEach(migrateEv);
   for (var i=0;i<3;i++){ var x = e.events[i];
-    if (!len(x.scene) || /^[^＿]*＿/.test(x.scene) && len(x.scene.replace(/＿/g,"")) < 20){ toast("請先寫下故事"+["一","二","三"][i]+"的「重點描述」再送出", true); var a = $("#t_scene"+i); if (a) a.focus(); return; }
-    if (!len(x.learn)){ toast("請先寫下故事"+["一","二","三"][i]+"的「作者學到的事」再送出", true); var b = $("#t_learn"+i); if (b) b.focus(); return; }
+    if (!partLen(x, "scene")){ toast("請先寫下故事"+["一","二","三"][i]+"的「重點描述」再送出", true); var a = $("#t_scene"+i); if (a) a.focus(); return; }
+    if (!partLen(x, "learn")){ toast("請先寫下故事"+["一","二","三"][i]+"的「作者學到的事」再送出", true); var b = $("#t_learn"+i); if (b) b.focus(); return; }
   }
   if (PREVIEW){ PV.draft.firstSubmitted = true; lastSubmitMsg = "<span class='small'>預覽模式不會交出；下面已依學生交出後的樣子顯示提示。</span>"; renderTask(); lastSubmitMsg = ""; return; }
   var sec = d.startAt ? Math.round((Date.now()-d.startAt)/1000) : 0;
   $("#eMsg").textContent = "送出中…";
-  api("submitEssay", {cls:ME.cls, seat:ME.seat, name:ME.name, sec:sec, essay:{title:e.title, sub:e.sub, intro:e.intro, ending:e.ending, events:e.events.slice(0,3)}}).then(function(res){
+  api("submitEssay", {cls:ME.cls, seat:ME.seat, name:ME.name, sec:sec, essay:{title:e.title, sub:e.sub, intro:e.intro, ending:e.ending, events:e.events.slice(0,3).map(function(x){ return {ch:x.ch, scene:x.scene, learn:x.learn, link:x.link}; })}}).then(function(res){
     if (!res || !res.ok){ $("#eMsg").innerHTML = "<span class='err'>送出失敗："+esc((res&&res.error)||"")+"　請再按一次「送出」</span>"; return; }
     SERVER.essay = {count:res.count, time:res.time}; sv("ys_server", SERVER);
     DRAFT.firstSubmitted = true; saveLocal(); cloudSave(true);
