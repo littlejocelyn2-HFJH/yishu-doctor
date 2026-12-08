@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>以書映光｜《大醫院小醫師》有聲接力 × 徵件寫作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="config.js?v=1"></script>
+<style>
+:root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:22px;line-height:1.75}
+a{color:var(--navy)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:18px}
+header.top{background:linear-gradient(90deg,#20456f,#2c5a86);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0003}
+header.top .brand{font-weight:900;font-size:24px;cursor:pointer;letter-spacing:1px}
+header.top .who{margin-left:auto;font-size:18px;opacity:.95}
+header.top .who button{background:#ffffff22;border:1px solid #fff8;color:#fff;border-radius:6px;padding:2px 10px;font-size:18px;margin-left:6px}
+.status{font-size:18px;color:var(--muted)}
+h1{font-size:44px;line-height:1.3;margin:.2em 0;color:var(--navy);font-weight:900}
+h2{font-size:31px;margin:.6em 0 .3em;color:var(--navy)}
+h3{font-size:26px;margin:.6em 0 .2em;color:var(--green)}
+.small{font-size:18px;color:var(--muted)}
+.card{background:var(--card);border:1px solid #e4dccd;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 2px 10px #5a46280f}
+.tags span{display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:30px;padding:2px 14px;margin:4px 6px 4px 0;font-size:18px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 22px;font-size:22px;font-weight:700}
+.btn:hover{filter:brightness(1.1)}
+.btn.big{font-size:26px;padding:16px 30px;border-radius:12px}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--bd)}
+.btn.green{background:var(--green)}
+.btn.amber{background:var(--amber)}
+.btn.red{background:var(--red)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.center{text-align:center}
+.submitbox{text-align:center;margin:26px 0 8px;padding:18px;border-top:2px dashed var(--bd)}
+.submitbox .btn{font-size:28px;padding:16px 46px;background:var(--green)}
+.ok{color:var(--green);font-weight:700}
+.err{color:var(--red);font-weight:700}
+/* 分頁 */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.tabs button{font-size:22px;border:1px solid var(--bd);background:#fff;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 14px;color:var(--muted)}
+.tabs button.on{background:var(--paper);color:var(--navy);font-weight:900;border-color:#bdb5a5}
+.tabs button .dot{color:var(--green)}
+/* 筆記本紙 */
+.paper{background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 44px,var(--line) 44px 45px);background-attachment:local;border:1px solid #bdb5a5;border-radius:0 10px 10px 10px;padding:26px 28px 30px}
+.paper h2.sec{display:inline-block;background:var(--paper);padding:0 8px 0 0;font-weight:900}
+.q{border-left:4px solid #cfcac0;padding-left:16px;margin:18px 0}
+.q > .lab{font-weight:700}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:22px;background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:8px 10px;color:var(--ink);width:100%}
+textarea{min-height:150px;line-height:1.8}
+input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--navy)}
+input[type=checkbox]{width:28px;height:28px;vertical-align:middle;accent-color:var(--navy)}
+.cnt{font-size:18px;color:var(--muted);text-align:right}
+.cnt.good{color:var(--green)}
+.hint{background:#fff6e5;border:1px dashed var(--amber);border-radius:8px;padding:10px 14px;margin-top:8px;font-size:20px}
+.hint b{color:var(--amber)}
+.opt{display:inline-block;background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:6px 14px;margin:4px 8px 4px 0}
+.opt.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* 規則卡 */
+.rules ol li{margin:.4em 0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.three > div{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px}
+.three .pct{font-size:32px;font-weight:900;color:var(--amber)}
+.std{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.std > div{border-radius:10px;padding:12px 14px;background:#fff;border:1px solid var(--bd)}
+.std .t{font-weight:900}
+/* 章節卡 */
+.filters button{margin:4px 6px 4px 0}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.chcard{background:#fff;border:1px solid #ddd3c2;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.chcard .no{font-size:18px;color:var(--amber);font-weight:700}
+.chcard .nm{font-size:26px;font-weight:900;color:var(--navy)}
+.chcard .bl{font-size:19px;color:#4a423a;flex:1}
+.badge{display:inline-block;font-size:18px;border-radius:20px;padding:0 10px;background:#e8f2ec;color:var(--green);border:1px solid #b8d8c6}
+.badge.t{background:#eef1f7;color:var(--navy);border-color:#c3cde0}
+/* 抽籤 */
+.drawbox{text-align:center;padding:20px}
+.slot{font-size:64px;font-weight:900;color:var(--navy);letter-spacing:4px;min-height:96px}
+.mc{background:#1d3f66;color:#fff;border-radius:12px;padding:16px 20px;font-size:24px;line-height:1.7}
+.mc b{color:#ffd88a}
+.prompter{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:18px 22px;max-height:60vh;overflow:auto;font-size:26px;line-height:2}
+.prompter .pg{font-size:18px;color:var(--amber);font-weight:700;margin-top:10px}
+.prompter p{margin:.2em 0;text-indent:2em}
+.rec{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.timer{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--red);min-width:140px}
+.meter{height:14px;background:#eee;border-radius:7px;overflow:hidden;flex:1;min-width:160px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5aa27d,#e0a03a,#c94b3b)}
+/* 排行 */
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.top3 > div{background:#fff;border:2px solid #e8d7b6;border-radius:12px;padding:14px;text-align:center}
+.top3 .medal{font-size:46px}
+.top3 .nm{font-size:26px;font-weight:900;color:var(--navy)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.wall > div{background:#fffaf0;border:1px solid #ecdcbc;border-radius:10px;padding:12px;font-size:21px}
+.wall .by{font-size:18px;color:var(--muted)}
+/* 稿件 */
+.ms{background:#fff;max-width:820px;margin:16px auto;padding:46px 54px;border:1px solid #ddd;box-shadow:0 4px 18px #0002;font-size:20px;line-height:1.95;color:#222}
+.ms .mt{font-size:36px;font-weight:900;color:#17375e;text-align:center;line-height:1.35;margin:0}
+.ms .msub{font-size:24px;color:#17375e;text-align:center;margin:.2em 0 .6em;font-weight:600}
+.ms .sign{text-align:center;color:#555;font-size:19px;margin-bottom:1.2em;border-bottom:2px solid #17375e;padding-bottom:.6em}
+.ms .evh{font-size:26px;color:#17375e;font-weight:900;margin:1.2em 0 .2em;border-left:8px solid #2e7d5b;padding-left:12px}
+.ms .sh{font-size:21px;color:#2e7d5b;font-weight:900;margin:.8em 0 .1em}
+.ms p{margin:.2em 0;text-indent:2em}
+.ms .intro{background:#f6f9f7;border-radius:8px;padding:10px 14px}
+/* 檢核 */
+.rub{width:100%;border-collapse:collapse;font-size:20px}
+.rub td,.rub th{border:1px solid var(--bd);padding:8px;vertical-align:top;background:#fff}
+.rub th{background:#f0ebe1}
+.rub td.pick{cursor:pointer}
+.rub td.pick.on{background:#e6f1ea;outline:3px solid var(--green);outline-offset:-3px}
+.likes{font-size:30px;font-weight:900;color:var(--green)}
+/* 首頁 */
+.hero{background:linear-gradient(135deg,#fffaf0,#f3ead8);border:1px solid #e2d3b6;border-radius:18px;padding:30px;margin-top:16px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;margin:10px 0;padding-left:52px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:38px;font-weight:900}
+.resume{background:#fff4dc;border:1px solid #e6c88e;border-radius:10px;padding:10px 16px;margin:12px 0}
+/* modal */
+.mask{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--card);border-radius:14px;padding:24px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.modal.wide{max-width:980px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* 老師 */
+table.t{border-collapse:collapse;width:100%;font-size:19px;background:#fff}
+table.t th,table.t td{border:1px solid #d9d2c4;padding:6px 8px;vertical-align:top}
+table.t th{background:#efe8da;position:sticky;top:0}
+.scroll{overflow:auto;max-height:70vh}
+.warn{color:var(--red);font-weight:700}
+.pv{background:#5b3b8c;color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:30}
+.pv button{background:#fff;color:#5b3b8c;border:0;border-radius:6px;padding:4px 12px;font-size:19px}
+/* 大屏 */
+.screen{background:#fbf7ef;min-height:100vh;padding:24px 34px;color:#1f1a15}
+.screen h1{font-size:56px}
+.screen .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.screen .nums div{background:#fff;border-radius:16px;padding:18px;text-align:center;border:2px solid #e6dac3}
+.screen .nums b{display:block;font-size:72px;color:var(--navy);line-height:1.1}
+.screen .nums span{font-size:28px}
+.bars .row{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:28px}
+.bars .row .nm{width:300px}
+.bars .bar{flex:1;height:34px;background:#ece5d8;border-radius:8px;overflow:hidden}
+.bars .bar i{display:block;height:100%;background:#2e7d5b}
+.screen .wall > div{font-size:28px}
+@media (max-width:760px){.three,.std,.top3,.grid2,.screen .nums{grid-template-columns:1fr}.ms{padding:24px 18px}.slot{font-size:44px}h1{font-size:34px}}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%}
+  #printArea .ms{box-shadow:none;border:0;margin:0;max-width:none;padding:0 6mm}
+  .noprint{display:none!important}
+  @page{size:A4;margin:16mm 14mm}
+  .ms .evh,.ms .sh{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="printArea"></div>
+<script>
+/* ========== 基本資料 ========== */
+var CFG = window.YS_CONFIG || {};
+var API = CFG.sheetApi || "";
+var CH = [null,
+ {t:"PMPMP 症候群", b:"菜鳥實習醫師的職場生存學，拍馬屁哲學背後的真相"},
+ {t:"官方說法", b:"醫院裡人人都在說官方說法，真相往往藏在話語背後"},
+ {t:"忙與盲", b:"從清晨七點忙到凌晨三點，忙著救人的醫師卻差點迷失初心"},
+ {t:"我們都愛這個錯", b:"一個美麗的誤會，讓醫病之間產生意想不到的溫暖"},
+ {t:"大國手", b:"罕見 Rh 陰性血型大出血，母親卻因宗教信仰堅決拒輸血！"},
+ {t:"我不是菜鳥", b:"從手忙腳亂到獨當一面，實習醫師如何證明自己長大了？"},
+ {t:"遊戲規則", b:"PAIN 就是騙！為了讓癌末舞者活在希望裡，該說真話還是善意謊言？"},
+ {t:"子不語", b:"鬧鬼病床、十八聖筊與午夜十二點大出血，科學與神明預言的生死拔河！"},
+ {t:"人子", b:"算計董事會的企業家子女 vs. 拚死想看孩子一眼的產婦，什麼才是愛？"},
+ {t:"遠方的燈", b:"十二年的瑪格麗特花與一場生日會，在夜色中看見指引方向的燈火"}];
+var SEGS = [[1,1,8,11],[1,2,12,15],[1,3,16,19],[2,1,22,26],[2,2,27,31],[2,3,32,37],[3,1,40,43],[3,2,44,47],[3,3,48,51],[3,4,52,55],[3,5,56,61],[4,1,64,67],[4,2,68,71],[4,3,72,75],[4,4,76,80],[4,5,81,84],[5,1,86,90],[5,2,91,95],[5,3,96,100],[5,4,101,106],[6,1,108,112],[6,2,113,117],[6,3,118,122],[6,4,123,128],[7,1,130,134],[7,2,135,139],[7,3,140,143],[7,4,144,147],[7,5,148,152],[8,1,154,159],[8,2,160,164],[8,3,165,169],[8,4,170,175],[9,1,178,182],[9,2,183,188],[9,3,189,193],[9,4,194,198],[9,5,199,203],[9,6,204,209],[10,1,212,215],[10,2,216,219],[10,3,220,223]];
+var LOCAL_CODE = {1:"F",2:"C",3:"H",4:"A",5:"J",6:"D",7:"B",8:"G",9:"E",10:"I"};
+var TABS = [["rules","① 投稿規則"],["record","② 抽籤錄音"],["library","③ 閱讀點播"],["vote","④ 推坑排行"],["write","⑤ 寫作"],["check","⑥ 自我檢核"],["mine","⑦ 我的稿件"]];
+var FIELDS = [["scene","關鍵場景與對話簡述"],["learn","作者在這個故事學到的事"],["example","生活中的具體例子"],["reflect","回應與反思"]];
+var TARGET = {A:{scene:40,learn:30,example:50,reflect:50,intro:20}, B:{scene:50,learn:40,example:60,reflect:60,intro:40}};
+var HINTS = {
+ title:"主標題用「意象金句」，副標點出篇章與主題，例如：「PAIN，是一種溫柔的騙」＋「讀〈遊戲規則〉看見善意謊言的重量」。不要寫成「《大醫院小醫師》讀後感」。",
+ intro:"句型起步：「侯文詠以實習醫師的眼睛，記錄了大醫院裡……；在這些故事裡，我看見……」",
+ scene:"句型起步：「那一刻，＿＿的聲音在耳邊響起，我彷彿看見＿＿……」「當＿＿說出『＿＿』時，……」寫出聲音、畫面、動作，像鏡頭一樣帶讀者進現場。",
+ learn:"句型起步：「這件事讓侯文詠明白＿＿。」「原本以為＿＿的作者，最後學到了＿＿。」（官方審閱標準：要清楚寫出作者在每個故事學到的事）",
+ example:"句型起步：「這讓我想起＿＿那年，我……」「就像我陪＿＿看病的那天……」寫一件你真的經歷過的事：陪病、家人、挫折、善意的謊言都可以。",
+ reflect:"句型起步：「讀這段之前，我以為＿＿；讀完之後，我開始相信＿＿。」「我想送給自己的人生處方是：＿＿。」"
+};
+var RUB = [
+ ["標題吸睛度",["標題直白，像一般讀後感","有意象，但副標不夠清楚","意象金句＋副標，讓人想讀下去"]],
+ ["感官與思辨",["多半是情節摘要","有一些畫面、對話或想法","五覺細節生動，清楚寫出作者學到的事並追問"]],
+ ["以書映光力",["生活例子和故事關聯較弱","有連結，但寫得較籠統","具體經歷照亮書中故事，寫出自己的人生處方"]],
+ ["視覺與個人化",["只有純文字","有排版，但圖片來源未說明","Canva 免費元素／手繪／自拍照，版權清楚、版面舒服"]]];
+
+/* ========== 狀態 ========== */
+function ld(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function sv(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function blankDraft(){ return {essay:{mode:"A",title:"",sub:"",intro:"",events:[ev(),ev(),ev()]}, check:[0,0,0,0], vote:{chapters:[],quote:""}, firstSubmitted:false, tab:"rules", upd:0, startAt:0, last:null}; }
+function ev(){ return {ch:"",scene:"",learn:"",example:"",reflect:""}; }
+var ME = ld("ys_me", null);
+var DRAFT = ld("ys_draft", null) || blankDraft();
+var SERVER = ld("ys_server", null) || {};
+var PREVIEW = false, PV = null;
+var INFO = {classes: CFG.classes || ["902"]};
+var dirty = false, cloudMsg = "", lastSubmitMsg = "";
+var PUBLIC = null;
+var TPW = sessionStorage.getItem("ys_tpw") || "";
+
+function D(){ return PREVIEW ? PV.draft : DRAFT; }
+function S(){ return PREVIEW ? PV.server : SERVER; }
+function W(){ return PREVIEW ? {cls:(INFO.classes[0]||"902"), seat:0, name:"老師預覽"} : ME; }
+function saveLocal(){ if (PREVIEW) return; DRAFT.upd = Date.now(); sv("ys_draft", DRAFT); dirty = true; }
+
+/* ========== 工具 ========== */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function $(s){ return document.querySelector(s); }
+function hhmm(d){ d = d || new Date(); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function cnNum(n){ var g = "零一二三四五六七八九十"; if (n <= 10) return g[n]; if (n < 20) return "十"+g[n-10]; return g[Math.floor(n/10)]+"十"+(n%10 ? g[n%10] : ""); }
+function clsName(c){ c = String(c||""); if (/^\d{3,4}$/.test(c)) return cnNum(Number(c[0]))+"年"+cnNum(Number(c.slice(1)))+"班"; return c; }
+function len(s){ return String(s||"").replace(/\s/g,"").length; }
+function chName(n){ return n ? "〈"+CH[n].t+"〉" : ""; }
+function toast(msg, isErr){ var d = document.createElement("div"); d.textContent = msg; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:"+(isErr?"#b23b2e":"#2e7d5b")+";color:#fff;padding:12px 22px;border-radius:10px;z-index:99;font-size:22px;max-width:90vw"; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3200); }
+function csvSafe(s){ s = String(s==null?"":s); if (/^[=+\-@]/.test(s)) s = "'" + s; return "\"" + s.replace(/"/g,"\"\"") + "\""; }
+
+/* ========== 後端 ========== */
+function api(action, payload, timeout){
+  payload = payload || {}; payload.action = action;
+  if (!API) return Promise.resolve(localApi(action, payload));
+  var ctl = new AbortController(); var tm = setTimeout(function(){ ctl.abort(); }, timeout || 30000);
+  return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload), signal:ctl.signal})
+    .then(function(r){ return r.json(); }).finally(function(){ clearTimeout(tm); });
+}
+/* 本機試用模式：只存在這台電腦，不會上傳 */
+function localApi(a, p){
+  var db = ld("ys_localdb", {rows:{}});
+  function key(){ return p.cls + "|" + p.seat; }
+  function info(i){ var s = SEGS[i]; return {idx:i, chapter:s[0], title:CH[s[0]].t, part:s[1], from:s[2], to:s[3], code:LOCAL_CODE[s[0]], total:SEGS.filter(function(x){ return x[0]===s[0]; }).length}; }
+  var r = db.rows[key()];
+  if (a === "info") return {ok:true, classes:CFG.classes||["902"]};
+  if (a === "me") return {ok:true, me: r ? {draw:r.draw!=null?info(r.draw):null, audio:r.audio, vote:r.vote, essay:r.essay} : null};
+  if (a === "draw"){
+    if (!r) r = db.rows[key()] = {cls:p.cls, seat:p.seat, name:p.name};
+    if (r.draw == null){ var taken = {}; Object.keys(db.rows).forEach(function(k){ if (db.rows[k].draw != null) taken[db.rows[k].draw] = 1; });
+      var free = SEGS.map(function(s,i){ return i; }).filter(function(i){ return !taken[i]; }); if (!free.length) free = SEGS.map(function(s,i){ return i; });
+      r.draw = free[Math.floor(Math.random()*free.length)]; sv("ys_localdb", db); }
+    return {ok:true, draw:info(r.draw)};
+  }
+  if (a === "segText") return {ok:false, error:"本機試用模式讀不到書本原文，請翻開實體書對應頁碼朗讀。"};
+  if (a === "uploadAudio") return {ok:true, local:true, audio:{time:new Date().toLocaleString(), sec:p.sec, count:1}};
+  if (a === "vote"){ if (!r) r = db.rows[key()] = {cls:p.cls, seat:p.seat, name:p.name}; r.vote = {chapters:p.chapters, quote:p.quote, time:new Date().toLocaleString()}; sv("ys_localdb", db); return {ok:true, vote:r.vote}; }
+  if (a === "submitEssay"){ if (!r) r = db.rows[key()] = {cls:p.cls, seat:p.seat, name:p.name}; r.essay = {count:((r.essay&&r.essay.count)||0)+1, time:new Date().toLocaleString()}; sv("ys_localdb", db); return {ok:true, count:r.essay.count, time:r.essay.time}; }
+  if (a === "classAudio") return {ok:true, open:false, list:[]};
+  if (a === "list"){ var tally = {}, quotes = []; Object.keys(db.rows).forEach(function(k){ var x = db.rows[k]; if (x.vote){ x.vote.chapters.forEach(function(c){ tally[c] = (tally[c]||0)+1; }); if (x.vote.quote) quotes.push({cls:x.cls, seat:x.seat, chapters:x.vote.chapters, quote:x.vote.quote}); } });
+    return {ok:true, teacher:false, tally:tally, quotes:quotes, classes:[], local:true}; }
+  if (a === "draftLoad") return {ok:true};
+  if (a === "draftSave") return {ok:true};
+  if (a === "login") return {ok:false};
+  return {ok:false, error:"本機模式不支援"};
+}
+
+/* ========== 雲端草稿 ========== */
+function cloudSave(force){
+  if (PREVIEW || !ME || !API) return;
+  if (!dirty && !force) return;
+  dirty = false;
+  api("draftSave", {cls:ME.cls, seat:ME.seat, name:ME.name, upd:DRAFT.upd, json:JSON.stringify(DRAFT)}, 15000).then(function(res){
+    if (res && res.ok) cloudMsg = "☁️ 已存到雲端 " + hhmm(); else if (res && res.error === "unknown action") cloudMsg = ""; else cloudMsg = "暫時存不到雲端，這台電腦仍有存";
+    var el = $("#cloudmsg"); if (el) el.textContent = cloudMsg;
+  }).catch(function(){ cloudMsg = "暫時存不到雲端，這台電腦仍有存"; var el = $("#cloudmsg"); if (el) el.textContent = cloudMsg; dirty = true; });
+}
+setInterval(function(){ cloudSave(false); }, 15000);
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") cloudSave(true); });
+var cloudLoaded = false;
+function cloudLoad(){
+  if (!API || !ME || cloudLoaded) return Promise.resolve();
+  var before = DRAFT.upd || 0;
+  return Promise.race([api("draftLoad", {cls:ME.cls, seat:ME.seat, name:ME.name}, 9000), new Promise(function(r){ setTimeout(function(){ r(null); }, 8000); })])
+   .then(function(res){
+     cloudLoaded = true;
+     if (res && res.ok && res.json && Number(res.upd) > before){ try{ var d = JSON.parse(res.json); DRAFT = Object.assign(blankDraft(), d); sv("ys_draft", DRAFT); cloudMsg = "☁️ 已從雲端載入上次進度"; }catch(e){} }
+   }).catch(function(){ cloudLoaded = true; });
+}
+function refreshMe(){
+  if (!ME) return Promise.resolve();
+  return api("me", {cls:ME.cls, seat:ME.seat, name:ME.name}).then(function(res){
+    if (res && res.ok){ SERVER = res.me || {}; sv("ys_server", SERVER); }
+    else if (res && res.error){ toast(res.error, true); }
+  }).catch(function(){});
+}
+
+/* ========== 路由 ========== */
+function route(){ var h = (location.hash||"").replace("#",""); return h || "home"; }
+window.addEventListener("hashchange", render);
+function go(h){ if (location.hash === "#"+h) render(); else location.hash = h; }
+
+function header(){
+  var who = ME && !PREVIEW ? clsName(ME.cls)+" "+ME.seat+" 號 "+esc(ME.name)+" <button onclick='editMe()'>修改</button>" : "";
+  return "<header class='top noprint'><span class='brand' onclick=\"go('home')\">🩺 以書映光｜大醫院小醫師</span><span class='who'>"+who+"</span></header>";
+}
+function render(){
+  var r = route(); var app = $("#app");
+  if (r !== "preview" && PREVIEW){ PREVIEW = false; }
+  if (r === "screen") return renderScreen();
+  if (r === "scores") return renderScores();
+  if (r === "preview"){ if (!PREVIEW){ PREVIEW = true; PV = {draft:blankDraft(), server:{}, tab:"rules"}; } return renderTask(); }
+  if (r === "task"){
+    if (!ME) return showRegister(function(){ render(); });
+    app.innerHTML = header() + "<div class='wrap'><div class='card center'>☁️ 正在從雲端載入進度…</div></div>";
+    return Promise.all([cloudLoad(), refreshMe()]).then(function(){ if (!D().startAt){ D().startAt = Date.now(); saveLocal(); } renderTask(); });
+  }
+  renderHome();
+}
+
+/* ========== 首頁 ========== */
+function renderHome(){
+  var d = DRAFT, s = SERVER || {};
+  var done = [s.draw?"✅ 已抽籤":"⬜ 抽籤", s.audio?"✅ 已上傳錄音":"⬜ 錄音上傳", s.vote?"✅ 已推坑投票":"⬜ 推坑投票", s.essay?"✅ 心得已送出（第 "+s.essay.count+" 次）":"⬜ 心得送出"];
+  var welcome = ME ? "<div class='resume'>歡迎，"+clsName(ME.cls)+" "+ME.seat+" 號 "+esc(ME.name)+"　"+done.join("　")+"</div>" : "";
+  var last = ME && d.last ? "<div class='resume'>📌 上次（"+esc(d.last.time)+"）做到："+esc(tabName(d.last.tab))+"</div>" : "";
+  var mainBtn = ME && d.last ? "👉 從上次的地方繼續" : (ME ? "繼續我的任務" : "我是學生，開始任務");
+  $("#app").innerHTML = header() + "<div class='wrap'>" +
+   "<div class='hero'><div class='small'>臺北市深耕閱讀「以書映光」115 年 11–12 月指定書目</div>" +
+   "<h1>侯文詠《大醫院小醫師》<br>有聲接力 × 以書映光創作任務</h1>" +
+   "<div class='tags'><span>🎲 每人抽一段約 5 分鐘</span><span>🎙️ 線上錄音上傳</span><span>✍️ 三層結構寫作鷹架</span><span>🖨️ 一鍵生成投稿 PDF</span><span>📱 手機電腦皆可</span><span>⏰ 截稿 "+esc(CFG.deadline||"")+"</span></div>" +
+   welcome + last +
+   "<div class='btns' style='margin-top:18px'><button class='btn big' onclick=\"go('task')\">"+mainBtn+"</button><button class='btn big sec' onclick=\"go('scores')\">老師入口</button></div></div>" +
+   "<div class='card'><h2>任務步驟</h2><ol class='steps'>" +
+   "<li>看懂<b>投稿規則</b>與「三層得獎結構」。</li>" +
+   "<li><b>抽籤</b>領到你的朗讀段落（故事代號保密不劇透），照著原文<b>錄音並上傳</b>。</li>" +
+   "<li>到<b>閱讀點播</b>聽同學的錄音，讀完全書。</li>" +
+   "<li>到<b>推坑排行</b>選出最喜歡的 3 篇，寫一句不劇透金句。</li>" +
+   "<li>在<b>寫作</b>完成心得（基礎版全班必寫；進階投稿版供海選），按「送出」。</li>" +
+   "<li><b>自我檢核</b>按讚評分，再到<b>我的稿件</b>列印成 PDF。</li></ol>" +
+   "<div class='small'>每一步都會自動存在這台電腦和雲端；記得在每頁最下面按「✅ 送出」，看到「已送出」才算完成。</div></div></div>";
+}
+function tabName(k){ for (var i=0;i<TABS.length;i++) if (TABS[i][0]===k) return TABS[i][1]; return k; }
+
+/* ========== 登記 ========== */
+function showRegister(cb){
+  var m = document.createElement("div"); m.className = "mask";
+  var opts = (INFO.classes||[]).map(function(c){ return "<option value='"+esc(c)+"'"+(ME&&ME.cls===c?" selected":"")+">"+esc(clsName(c))+"（"+esc(c)+"）</option>"; }).join("");
+  m.innerHTML = "<div class='modal'><h2>先登記你的資料</h2><div class='q'><div class='lab'>班級</div><select id='rgC'>"+opts+"</select></div>" +
+   "<div class='q'><div class='lab'>座號</div><input id='rgS' type='number' min='1' max='60' value='"+(ME?ME.seat:"")+"'></div>" +
+   "<div class='q'><div class='lab'>姓名</div><input id='rgN' type='text' maxlength='10' value='"+(ME?esc(ME.name):"")+"'></div>" +
+   "<div id='rgE' class='err'></div><div class='btns'><button class='btn' id='rgOk'>確定</button><button class='btn sec' id='rgX'>回主畫面</button></div>" +
+   "<p class='small'><a href='#scores' onclick='this.closest(\".mask\").remove()'>我是老師，先略過，直接看班級成績 →</a></p></div>";
+  document.body.appendChild(m);
+  $("#rgX").onclick = function(){ m.remove(); go("home"); };
+  $("#rgOk").onclick = function(){
+    var c = $("#rgC").value, s = Number($("#rgS").value), n = $("#rgN").value.trim();
+    if (!(s>=1 && s<=60)) { $("#rgE").textContent = "座號請填 1～60"; return; }
+    if (!n) { $("#rgE").textContent = "請填姓名"; return; }
+    var changed = !ME || ME.cls!==c || ME.seat!==s || ME.name!==n;
+    var nm = {cls:c, seat:s, name:n};
+    $("#rgOk").disabled = true; $("#rgE").textContent = "確認中…";
+    api("me", nm).then(function(res){
+      if (res && res.ok === false){ $("#rgE").textContent = res.error; $("#rgOk").disabled = false; return; }
+      if (changed && ME){ DRAFT = blankDraft(); sv("ys_draft", DRAFT); }
+      ME = nm; sv("ys_me", ME); SERVER = (res && res.me) || {}; sv("ys_server", SERVER); cloudLoaded = false;
+      m.remove(); cb && cb();
+    }).catch(function(){ $("#rgE").textContent = "連不上伺服器，請再按一次"; $("#rgOk").disabled = false; });
+  };
+}
+function editMe(){ showRegister(function(){ render(); }); }
+
+/* ========== 任務頁 ========== */
+function curTab(){ return PREVIEW ? PV.tab : (D().tab || "rules"); }
+function setTab(k){
+  if (PREVIEW) PV.tab = k; else { DRAFT.tab = k; DRAFT.last = {tab:k, time:new Date().toLocaleString("zh-TW",{hour12:false})}; saveLocal(); cloudSave(true); }
+  renderTask(); window.scrollTo(0,0);
+}
+function renderTask(){
+  var t = curTab(), s = S();
+  var done = {record:!!s.audio, vote:!!s.vote, write:!!s.essay, check:D().check.every(function(x){ return x>0; })};
+  var bar = TABS.map(function(x){ return "<button class='"+(x[0]===t?"on":"")+"' onclick=\"setTab('"+x[0]+"')\">"+x[1]+(done[x[0]]?" <span class='dot'>✔</span>":"")+"</button>"; }).join("");
+  var pvbar = PREVIEW ? "<div class='pv noprint'>👩‍🏫 老師預覽　"+TABS.map(function(x){ return "<button onclick=\"setTab('"+x[0]+"')\">"+x[1]+"</button>"; }).join("")+"<button onclick='pvClear()'>清空預覽</button><button onclick=\"PREVIEW=false;go('scores')\">離開預覽</button></div>" : "";
+  var body = ({rules:tabRules, record:tabRecord, library:tabLibrary, vote:tabVote, write:tabWrite, check:tabCheck, mine:tabMine})[t]();
+  $("#app").innerHTML = pvbar + header() + "<div class='wrap'><div class='btns noprint' style='justify-content:space-between'><button class='btn sec' onclick=\"go('home')\">🏠 回主畫面</button><span id='cloudmsg' class='status'>"+esc(cloudMsg)+"</span></div>" +
+    "<div class='tabs noprint'>"+bar+"</div><div class='paper'>"+body+"</div></div>";
+  if (t === "record") afterRecord();
+  if (t === "library") loadLibrary();
+  if (t === "vote") loadBoard();
+}
+function pvClear(){ PV = {draft:blankDraft(), server:{}, tab:PV.tab}; renderTask(); }
+
+/* ---------- ① 規則 ---------- */
+function tabRules(){
+  return "<h2 class='sec'>一、 官方徵件規則</h2><div class='rules'><ol>" +
+  "<li>閱讀「以書映光雙月讀本」本期讀本：侯文詠《大醫院小醫師》，作品可多元呈現。</li>" +
+  "<li>截稿日期：<b>"+esc(CFG.deadline||"")+"</b>。投稿由學校行政端上傳；本班由老師校內海選約 <b>5 篇</b>統一上傳。</li>" +
+  "<li>一律以 <b>PDF 檔</b>投稿。圖文編排可自由創作，但<b>須注意版權</b>：嚴禁直接擷取網路圖片或未授權插畫，可用 Canva 免費元素、手繪插畫或自拍生活照。</li>" +
+  "<li>符合徵稿方式的作品可獲圖書（或禮券每人 100 元），優秀作品公告於 ireading.tp.edu.tw 並上傳深耕閱讀推動資源網。</li></ol></div>" +
+  "<h2 class='sec'>二、 官方審閱標準</h2><div class='std'>" +
+  "<div style='border-color:#2e7d5b'><div class='t' style='color:#2e7d5b'>🏅 優良</div>能<b>重點描述 3 個</b>書中的故事；能<b>清楚說明作者在每一個故事中學到的事</b>。</div>" +
+  "<div style='border-color:#c3cde0'><div class='t' style='color:#1d3f66'>📗 入選</div>能描述 3 個書中的故事；說明作者學到的事，但內容簡略或與故事關聯較弱。</div>" +
+  "<div style='border-color:#e3b6ae'><div class='t' style='color:#b23b2e'>⚠️ 未符合格式</div>故事不足 3 個或與文本不符；缺乏「作者學到什麼」的說明，或偏離文本事實。</div></div>" +
+  "<h2 class='sec'>三、 黃金得獎三層結構</h2><p>每一個選讀事件都用三個小標分段：</p><div class='three'>" +
+  "<div><div class='pct'>20%</div><b>① 關鍵場景與作者的領悟</b><br><span class='small'>用聲音、畫面、動作重現現場，並寫出侯文詠在這個故事學到什麼。</span></div>" +
+  "<div><div class='pct'>40%</div><b>② 生活中的具體例子</b><br><span class='small'>連結你自己的經歷：陪病、家人、挫折、善意的謊言……</span></div>" +
+  "<div><div class='pct'>40%</div><b>③ 回應與反思</b><br><span class='small'>閱讀前後心境的轉變，提煉出你的人生處方。</span></div></div>" +
+  "<h3>範例卡（示意）</h3><div class='ms' style='margin:10px 0;padding:24px 30px'><p class='mt' style='font-size:28px'>PAIN，是一種溫柔的騙</p><p class='msub' style='font-size:20px'>讀〈遊戲規則〉，看見善意謊言的重量</p>" +
+  "<div class='evh' style='font-size:22px'>事件一：〈遊戲規則〉</div><div class='sh'>① 關鍵場景與作者的領悟</div><p>病房裡只聽得見點滴滴落的聲音，總醫師笑著說「你氣色好多了」，病人卻在我耳邊輕聲說：「你會幫我守密吧？」侯文詠在這裡學到：止痛不只是藥，還有讓人活在希望裡的勇氣。</p>" +
+  "<div class='sh'>② 生活中的具體例子</div><p>去年外婆住院，媽媽在病床前說「很快就能回家了」，走出病房卻在樓梯間哭……</p><div class='sh'>③ 回應與反思</div><p>以前我覺得說謊就是不對；讀完之後，我開始相信，有些謊是兩個人一起撐起的希望……</p></div>" +
+  "<p class='small'>投稿版要寫 3 個事件（對應審閱標準的「3 個故事」）；基礎版先寫 1 個事件。</p>" +
+  "<div class='submitbox'><button class='btn' onclick=\"setTab('record')\">我看懂了，下一步：抽籤錄音 →</button></div>";
+}
+
+/* ---------- ② 抽籤錄音 ---------- */
+var REC = {};
+function announce(d, w){ return "《大醫院小醫師》，故事 <b>"+esc(d.code)+"</b>（第 <b>"+cnNum(d.part)+"</b> 段），由"+esc(clsName(w.cls))+"<b>"+esc(w.name)+"</b>為大家朗讀。"; }
+function tabRecord(){
+  var s = S(), w = W();
+  var h = "<h2 class='sec'>一、 抽籤</h2>";
+  if (!s.draw){
+    h += "<div class='drawbox'><div class='slot' id='slot'>？？？</div><p>每人負責一段約 4～6 分鐘的朗讀。按下按鈕，系統會平均分配各章，抽到就不能更換。</p><button class='btn big amber' id='drawBtn' onclick='doDraw()'>🎲 抽出我的段落</button><div id='drawMsg'></div></div>";
+    return h;
+  }
+  var d = s.draw;
+  h += "<div class='mc'>你的籤：<b>故事 "+esc(d.code)+"・第 "+cnNum(d.part)+" 段</b>（共 "+d.total+" 段）<br>書本位置：第 "+d.chapter+" 章 "+esc(chName(d.chapter))+"　P."+d.from+"–P."+d.to +
+   "<div style='font-size:20px;opacity:.9;margin-top:6px'>🤫 報幕時<b>不要</b>說出真正的篇名，用故事代號就好，才不會劇透。</div></div>";
+  h += "<h2 class='sec'>二、 統一報幕詞（錄音開頭先唸）</h2><div class='q' style='font-size:26px'>「"+announce(d, w)+"」</div>";
+  h += "<h2 class='sec'>三、 朗讀原文</h2><div class='prompter' id='prompter'>正在載入原文…</div>";
+  h += "<h2 class='sec'>四、 錄音</h2><div class='small'>小提醒：找安靜的地方、手機離嘴巴約 20 公分；先唸報幕詞再接原文；唸錯可以停一下重唸那句，最後整段聽一遍再上傳。</div>";
+  h += "<div class='rec'><button class='btn red' id='rcStart' onclick='recStart()'>🎙️ 開始錄音</button><button class='btn sec' id='rcPause' onclick='recPause()' disabled>⏸ 暫停</button><button class='btn sec' id='rcStop' onclick='recStop()' disabled>⏹ 停止</button><span class='timer' id='rcTime'>00:00</span><div class='meter'><i id='rcLvl'></i></div></div>";
+  h += "<div id='rcOut'></div><p class='small'>或是用手機內建錄音 App 錄好，再選檔上傳：<input type='file' id='rcFile' accept='audio/*' onchange='recFile(this)' style='font-size:18px'></p>";
+  h += "<div class='submitbox'><button class='btn' id='upBtn' onclick='recUpload()' disabled>✅ 送出錄音</button><div id='upMsg' style='margin-top:8px'>" +
+    (s.audio ? "<span class='ok'>🎉 已送出！老師收到了（"+esc(s.audio.time)+"）</span>　<span class='small'>想重錄可以再錄一次、再送出，會取代舊的。</span>" : "<span class='small'>① 錄音 ② 聽一遍 ③ 按「送出錄音」，看到「已送出」才算完成。</span>") + "</div></div>";
+  return h;
+}
+function doDraw(){
+  if (PREVIEW){ var i = Math.floor(Math.random()*SEGS.length), g = SEGS[i]; PV.server.draw = {idx:i, chapter:g[0], title:CH[g[0]].t, part:g[1], from:g[2], to:g[3], code:LOCAL_CODE[g[0]], total:SEGS.filter(function(x){ return x[0]===g[0]; }).length}; return spin(function(){ renderTask(); }); }
+  $("#drawBtn").disabled = true;
+  var p = api("draw", {cls:ME.cls, seat:ME.seat, name:ME.name});
+  spin(function(){
+    p.then(function(res){
+      if (!res || !res.ok){ $("#drawMsg").innerHTML = "<span class='err'>"+esc((res&&res.error)||"抽籤失敗，請再按一次")+"</span>"; $("#drawBtn").disabled = false; return; }
+      SERVER.draw = res.draw; sv("ys_server", SERVER); renderTask();
+    }).catch(function(){ $("#drawMsg").innerHTML = "<span class='err'>連不上伺服器，請再按一次</span>"; $("#drawBtn").disabled = false; });
+  });
+}
+function spin(cb){ var el = $("#slot"), n = 0, L = "ABCDEFGHIJ"; var t = setInterval(function(){ if (el) el.textContent = "故事 "+L[Math.floor(Math.random()*10)]+"・"+cnNum(1+Math.floor(Math.random()*5)); if (++n > 16){ clearInterval(t); cb(); } }, 90); }
+function afterRecord(){
+  var s = S(); if (!s.draw) return;
+  var box = $("#prompter");
+  var req = PREVIEW ? {password:TPW, idx:s.draw.idx} : {cls:ME.cls, seat:ME.seat, name:ME.name};
+  if (PREVIEW && !TPW){ box.innerHTML = "<p class='small'>（預覽：學生會在這裡看到書本原文 P."+s.draw.from+"–"+s.draw.to+"。老師登入後的預覽也能看到原文。）</p>"; return; }
+  api("segText", req).then(function(res){
+    if (!res || !res.ok){ box.innerHTML = "<p class='err'>"+esc((res&&res.error)||"讀不到原文")+"</p><p class='small'>請翻開實體書 P."+s.draw.from+"–"+s.draw.to+" 朗讀。</p>"; return; }
+    box.innerHTML = res.pages.map(function(p){ return "<div class='pg'>P."+p.page+"</div>"+p.text.split("\n").map(function(l){ return /^\d+$/.test(l.trim()) ? "<p style='text-indent:0;color:#b9772f;font-weight:700'>（小節 "+esc(l)+"）</p>" : "<p>"+esc(l)+"</p>"; }).join(""); }).join("") || "<p class='small'>這段沒有讀到文字，請翻開實體書。</p>";
+  }).catch(function(){ box.innerHTML = "<p class='err'>連不上伺服器，請翻開實體書 P."+s.draw.from+"–"+s.draw.to+" 朗讀。</p>"; });
+  if (REC.blob) showRecOut();
+}
+function fmtSec(t){ t = Math.round(t); return ("0"+Math.floor(t/60)).slice(-2)+":"+("0"+(t%60)).slice(-2); }
+function recStart(){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast("這個瀏覽器不能直接錄音，請用手機錄音 App 錄好再選檔上傳", true); return; }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}).then(function(stream){
+    var types = ["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"], mime = "";
+    for (var i=0;i<types.length;i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; }
+    var mr = new MediaRecorder(stream, mime ? {mimeType:mime, audioBitsPerSecond:48000} : {});
+    REC = {stream:stream, mr:mr, chunks:[], sec:0, running:true, blob:null};
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) REC.chunks.push(e.data); };
+    mr.onstop = function(){ REC.blob = new Blob(REC.chunks, {type:(mr.mimeType||mime||"audio/webm")}); stream.getTracks().forEach(function(t){ t.stop(); }); showRecOut(); };
+    mr.start(1000);
+    var last = Date.now();
+    REC.tick = setInterval(function(){ var n = Date.now(); if (REC.running) REC.sec += (n-last)/1000; last = n; var el = $("#rcTime"); if (el) el.textContent = fmtSec(REC.sec); }, 250);
+    try{ var ac = new (window.AudioContext||window.webkitAudioContext)(), src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 512; src.connect(an); var buf = new Uint8Array(an.fftSize);
+      REC.ac = ac; (function loop(){ if (!REC.mr || REC.mr.state === "inactive") return; an.getByteTimeDomainData(buf); var m = 0; for (var i=0;i<buf.length;i++) m = Math.max(m, Math.abs(buf[i]-128)); var el = $("#rcLvl"); if (el) el.style.width = Math.min(100, m/1.1)+"%"; requestAnimationFrame(loop); })(); }catch(e){}
+    $("#rcStart").disabled = true; $("#rcPause").disabled = false; $("#rcStop").disabled = false; $("#upBtn").disabled = true; $("#rcOut").innerHTML = "<span class='err'>● 錄音中…</span>";
+  }).catch(function(){ toast("沒有拿到麥克風權限：請允許使用麥克風，或改用手機錄音 App 錄好再選檔上傳", true); });
+}
+function recPause(){ if (!REC.mr) return; if (REC.mr.state === "recording"){ REC.mr.pause(); REC.running = false; $("#rcPause").textContent = "▶ 繼續"; } else { REC.mr.resume(); REC.running = true; $("#rcPause").textContent = "⏸ 暫停"; } }
+function recStop(){ if (!REC.mr) return; clearInterval(REC.tick); REC.running = false; REC.mr.stop(); try{ REC.ac && REC.ac.close(); }catch(e){} $("#rcStart").disabled = false; $("#rcStart").textContent = "🎙️ 重新錄音"; $("#rcPause").disabled = true; $("#rcStop").disabled = true; }
+function recFile(inp){
+  var f = inp.files && inp.files[0]; if (!f) return;
+  if (f.size > 25*1024*1024){ toast("檔案超過 25MB，請縮短或壓縮後再上傳", true); return; }
+  REC = {blob:f, sec:0, file:true};
+  var a = new Audio(URL.createObjectURL(f)); a.onloadedmetadata = function(){ if (isFinite(a.duration)) REC.sec = a.duration; showRecOut(); }; showRecOut();
+}
+function showRecOut(){
+  var o = $("#rcOut"); if (!o || !REC.blob) return;
+  var mb = (REC.blob.size/1024/1024).toFixed(1);
+  var warn = REC.sec && REC.sec < 180 ? "<div class='hint'>錄音只有 "+fmtSec(REC.sec)+"，段落大約要 4～6 分鐘，確定有唸完嗎？</div>" : "";
+  o.innerHTML = "<p>🎧 先聽一遍（"+(REC.sec?fmtSec(REC.sec)+"，":"")+mb+" MB）：</p><audio controls style='width:100%' src='"+URL.createObjectURL(REC.blob)+"'></audio>"+warn;
+  var b = $("#upBtn"); if (b) b.disabled = false;
+}
+function recUpload(){
+  if (!REC.blob){ toast("請先錄音或選擇檔案", true); return; }
+  if (PREVIEW){ $("#upMsg").innerHTML = "<span class='small'>預覽模式不會交出（學生按這裡會上傳到老師的雲端硬碟）。</span>"; return; }
+  var b = $("#upBtn"); b.disabled = true; $("#upMsg").innerHTML = "⏳ 上傳中，請不要關閉頁面…（約 10～60 秒）";
+  var fr = new FileReader();
+  fr.onload = function(){
+    var b64 = String(fr.result).split(",")[1] || "";
+    api("uploadAudio", {cls:ME.cls, seat:ME.seat, name:ME.name, mime:REC.blob.type||"audio/webm", sec:Math.round(REC.sec||0), b64:b64}, 180000).then(function(res){
+      if (!res || !res.ok){ $("#upMsg").innerHTML = "<span class='err'>送出失敗："+esc((res&&res.error)||"")+"　請再按一次「送出錄音」</span>"; b.disabled = false; return; }
+      SERVER.audio = res.audio; sv("ys_server", SERVER);
+      $("#upMsg").innerHTML = res.local ? "<span class='ok'>（本機試用模式：沒有真的上傳）</span>" : "<span class='ok'>🎉 已送出！老師收到了（"+hhmm()+"）</span>";
+    }).catch(function(){ $("#upMsg").innerHTML = "<span class='err'>送出失敗，請再按一次「送出錄音」（網路不穩可以換到 Wi-Fi）</span>"; b.disabled = false; });
+  };
+  fr.readAsDataURL(REC.blob);
+}
+
+/* ---------- ③ 閱讀點播 ---------- */
+var LIB = {filter:"all", audio:null};
+function tabLibrary(){
+  return "<h2 class='sec'>一、 雙軌閱讀點播</h2><p class='small'>🎧 有聲朗讀：聽全班接力錄好的段落（老師開放後才看得到）；📖 文字選讀：開啟老師提供的選文。</p>" +
+   "<div class='filters'>"+[["all","全部篇章"],["audio","🎧 有聲朗讀區"],["text","📖 文字選讀區"]].map(function(f){ return "<button class='opt"+(LIB.filter===f[0]?" on":"")+"' onclick=\"LIB.filter='"+f[0]+"';drawLibrary()\">"+f[1]+"</button>"; }).join("")+"</div>" +
+   "<div id='libMsg' class='small'></div><div class='chgrid' id='lib'></div>";
+}
+function loadLibrary(){
+  drawLibrary();
+  if (PREVIEW || !ME) return;
+  api("classAudio", {cls:ME.cls, seat:ME.seat, name:ME.name}).then(function(res){ LIB.audio = res && res.ok ? res : {open:false, list:[]}; drawLibrary(); }).catch(function(){});
+}
+function drawLibrary(){
+  var el = $("#lib"); if (!el) return;
+  document.querySelectorAll(".filters .opt").forEach(function(b, i){ b.classList.toggle("on", ["all","audio","text"][i] === LIB.filter); });
+  var list = (LIB.audio && LIB.audio.list) || [];
+  var links = CFG.chapterLinks || {};
+  var html = "";
+  for (var n=1;n<=10;n++){
+    var segs = SEGS.filter(function(x){ return x[0]===n; }).length;
+    var recs = list.filter(function(x){ return x.chapter===n; });
+    var hasA = recs.length > 0, hasT = !!links[n];
+    if (LIB.filter === "audio" && !hasA) continue;
+    if (LIB.filter === "text" && hasA && !hasT) continue;
+    html += "<div class='chcard'><div class='no'>第 "+("0"+n).slice(-2)+" 章</div><div class='nm'>"+esc(chName(n))+"</div><div class='bl'>"+esc(CH[n].b)+"</div><div>" +
+      (hasA ? "<span class='badge'>🎧 有聲 "+recs.length+"/"+segs+" 段</span> " : "") + "<span class='badge t'>📖 文字選讀</span></div><div class='btns'>" +
+      (hasA ? "<button class='btn green' onclick='playCh("+n+")'>▶ 聽朗讀</button>" : "") +
+      (hasT ? "<a class='btn sec' style='text-decoration:none' target='_blank' rel='noopener' href='"+esc(links[n])+"'>📖 開啟選文</a>" : "<span class='small'>選文請看實體書</span>") + "</div></div>";
+  }
+  el.innerHTML = html || "<p class='small'>這一區目前沒有篇章。</p>";
+  var msg = $("#libMsg"); if (msg) msg.textContent = LIB.audio && !LIB.audio.open ? "🔒 全班錄音還沒開放收聽，等老師在後台按「開放全班收聽」。" : "";
+}
+function playCh(n){
+  var recs = ((LIB.audio && LIB.audio.list) || []).filter(function(x){ return x.chapter===n; });
+  var m = document.createElement("div"); m.className = "mask";
+  m.innerHTML = "<div class='modal wide'><h2>"+esc(chName(n))+" 有聲接力</h2>" + recs.map(function(x){
+    return "<div class='q'><b>第 "+cnNum(x.part)+" 段</b>（P."+x.from+"–"+x.to+"）朗讀：座號 "+x.seat+" "+esc(x.name)+"<iframe src='https://drive.google.com/file/d/"+encodeURIComponent(x.fileId)+"/preview' style='width:100%;height:90px;border:0' allow='autoplay'></iframe></div>"; }).join("") +
+    "<div class='btns'><button class='btn' onclick='this.closest(\".mask\").remove()'>關閉</button></div></div>";
+  document.body.appendChild(m);
+}
+
+/* ---------- ④ 推坑排行 ---------- */
+function tabVote(){
+  var v = D().vote, s = S();
+  var h = "<h2 class='sec'>一、 我的推坑投票</h2><p>① 勾選最喜歡的篇章（<b>最多 3 篇</b>） ② 寫一句「不劇透推坑金句」 ③ 按最下面的「送出」。</p><div>";
+  for (var n=1;n<=10;n++) h += "<label class='opt"+(v.chapters.indexOf(n)>=0?" on":"")+"'><input type='checkbox' "+(v.chapters.indexOf(n)>=0?"checked":"")+" onchange='voteTick("+n+",this)'> "+esc(chName(n))+"</label>";
+  h += "</div><div class='q'><div class='lab'>不劇透推坑金句（40 字內）</div><input type='text' id='vq' maxlength='40' value='"+esc(v.quote)+"' placeholder='這題沒有標準答案，寫下你的想法' oninput='D().vote.quote=this.value;saveLocal()'></div>";
+  h += "<div class='submitbox'><button class='btn' onclick='voteSend()'>✅ 送出投票</button><div id='vMsg'>"+(s.vote?"<span class='ok'>🎉 已送出（"+esc(s.vote.time)+"），可以修改後再送出</span>":"")+"</div></div>";
+  h += "<h2 class='sec'>二、 全校人氣推薦排行榜</h2><div id='board'>載入中…</div>";
+  return h;
+}
+function voteTick(n, el){
+  var c = D().vote.chapters, i = c.indexOf(n);
+  if (el.checked){ if (c.length >= 3){ el.checked = false; toast("最多只能選 3 篇", true); return; } c.push(n); } else if (i >= 0) c.splice(i, 1);
+  el.parentNode.classList.toggle("on", el.checked); saveLocal();
+}
+function voteSend(){
+  var v = D().vote;
+  if (!v.chapters.length){ toast("請先勾選最喜歡的篇章再送出", true); return; }
+  if (!v.quote.trim()){ toast("請先寫下推坑金句再送出", true); $("#vq").focus(); return; }
+  if (PREVIEW){ $("#vMsg").innerHTML = "<span class='small'>預覽模式不會交出</span>"; return; }
+  $("#vMsg").textContent = "送出中…";
+  api("vote", {cls:ME.cls, seat:ME.seat, name:ME.name, chapters:v.chapters, quote:v.quote}).then(function(res){
+    if (!res || !res.ok){ $("#vMsg").innerHTML = "<span class='err'>送出失敗："+esc((res&&res.error)||"")+"，請再按一次「送出」</span>"; return; }
+    SERVER.vote = res.vote; sv("ys_server", SERVER); $("#vMsg").innerHTML = "<span class='ok'>🎉 已送出！老師收到了（"+hhmm()+"）</span>"; loadBoard();
+  }).catch(function(){ $("#vMsg").innerHTML = "<span class='err'>送出失敗，請再按一次「送出」</span>"; });
+}
+function boardHTML(p, big){
+  var tally = p.tally || {}; var arr = []; for (var n=1;n<=10;n++) arr.push([n, tally[n]||0]); arr.sort(function(a,b){ return b[1]-a[1]; });
+  var medals = ["🥇","🥈","🥉"];
+  var top = arr.slice(0,3).map(function(x,i){ return "<div><div class='medal'>"+medals[i]+"</div><div class='nm'>"+esc(chName(x[0]))+"</div><div>"+x[1]+" 票</div></div>"; }).join("");
+  var q = (p.quotes||[]).slice(-(big?12:30)).reverse().map(function(x){ return "<div>「"+esc(x.quote)+"」<div class='by'>推 "+x.chapters.map(chName).join("")+"　— "+esc(clsName(x.cls))+" "+x.seat+" 號</div></div>"; }).join("");
+  return "<div class='top3'>"+top+"</div><h3>💬 推坑金句牆</h3><div class='wall'>"+(q||"<div>還沒有人留下金句，搶頭香！</div>")+"</div>";
+}
+function loadBoard(){ api("list", {}).then(function(p){ PUBLIC = p; var el = $("#board"); if (el) el.innerHTML = boardHTML(p); }).catch(function(){ var el = $("#board"); if (el) el.textContent = "暫時讀不到排行榜"; }); }
+
+/* ---------- ⑤ 寫作 ---------- */
+function lacks(e){
+  var t = TARGET[e.mode], out = {};
+  if (!e.title.trim() || !e.sub.trim() || /讀後感|心得/.test(e.title)) out.title = 1;
+  if (len(e.intro) < t.intro) out.intro = 1;
+  var n = e.mode === "B" ? 3 : 1;
+  for (var i=0;i<n;i++){ var x = e.events[i]; if (!x.ch) out["ch"+i] = 1; FIELDS.forEach(function(f){ if (len(x[f[0]]) < t[f[0]]) out[f[0]+i] = 1; }); }
+  return out;
+}
+function essayLen(e){ var n = e.mode === "B" ? 3 : 1, s = len(e.intro); for (var i=0;i<n;i++) FIELDS.forEach(function(f){ s += len(e.events[i][f[0]]); }); return s; }
+function tabWrite(){
+  var d = D(), e = d.essay, w = W(), L = d.firstSubmitted ? lacks(e) : {};
+  var sel = function(i){ var x = e.events[i]; var o = "<option value=''>— 選擇章節 —</option>"; for (var n=1;n<=10;n++) o += "<option value='"+n+"'"+(String(x.ch)===String(n)?" selected":"")+">第 "+n+" 章 "+esc(chName(n))+"</option>"; return "<select onchange='upd(\"ch\","+i+",this.value)'>"+o+"</select>"; };
+  var hint = function(k){ return "<div class='hint'><b>💡 提示：</b>"+esc(HINTS[k])+"</div>"; };
+  var h = "<h2 class='sec'>一、 選擇版本</h2><div class='btns'>" +
+   "<button class='opt"+(e.mode==="A"?" on":"")+"' onclick='setMode(\"A\")'>模式 A｜基礎版心得（全班必完成，約 200～250 字）</button>" +
+   "<button class='opt"+(e.mode==="B"?" on":"")+"' onclick='setMode(\"B\")'>模式 B｜進階投稿版（3 個事件，約 700～850 字）</button></div>";
+  h += "<h2 class='sec'>二、 基本資料與標題</h2><div class='q'><div class='lab'>作者</div>"+esc(clsName(w.cls))+"　"+w.seat+" 號　"+esc(w.name)+"</div>";
+  h += "<div class='q'><div class='lab'>主標題（意象金句）</div><input type='text' maxlength='30' value='"+esc(e.title)+"' placeholder='這題沒有標準答案，寫下你的想法' oninput='updTop(\"title\",this.value)'>" +
+       "<div class='lab' style='margin-top:8px'>副標題</div><input type='text' maxlength='50' value='"+esc(e.sub)+"' placeholder='這題沒有標準答案，寫下你的想法' oninput='updTop(\"sub\",this.value)'>"+(L.title?hint("title"):"")+"</div>";
+  h += "<div class='q'><div class='lab'>全書背景引言</div><textarea oninput='updTop(\"intro\",this.value)' placeholder='這題沒有標準答案，寫下你的想法' style='min-height:110px'>"+esc(e.intro)+"</textarea>"+cnt(e.intro, TARGET[e.mode].intro)+(L.intro?hint("intro"):"")+"</div>";
+  var n = e.mode === "B" ? 3 : 1, nums = ["一","二","三"];
+  for (var i=0;i<n;i++){
+    var x = e.events[i];
+    h += "<h2 class='sec'>"+(i+3===3?"三":i+3===4?"四":"五")+"、 事件"+nums[i]+(e.mode==="A"?"（最震撼的一個場景）":"")+"</h2>";
+    h += "<div class='q'><div class='lab'>選讀章節</div>"+sel(i)+(L["ch"+i]?"<div class='hint'><b>💡 提示：</b>先選這個事件出自哪一章。</div>":"")+"</div>";
+    FIELDS.forEach(function(f, j){
+      h += "<div class='q'><div class='lab'>"+(j+1)+". "+f[1]+"</div><textarea oninput='upd(\""+f[0]+"\","+i+",this.value)' placeholder='這題沒有標準答案，寫下你的想法'>"+esc(x[f[0]])+"</textarea>"+cnt(x[f[0]], TARGET[e.mode][f[0]])+(L[f[0]+i]?hint(f[0]):"")+"</div>";
+    });
+  }
+  var tot = essayLen(e), rng = e.mode === "B" ? [700,850] : [200,250];
+  h += "<p class='center'>目前總字數：<b id='totLen'>"+tot+"</b> 字（建議 "+rng[0]+"～"+rng[1]+" 字）</p>";
+  h += submitBox();
+  return h;
+}
+function cnt(s, t){ var n = len(s); return "<div class='cnt"+(n>=t?" good":"")+"' data-t='"+t+"'>"+n+" 字"+(n>=t?" ✔":"")+"</div>"; }
+function setMode(m){ D().essay.mode = m; saveLocal(); renderTask(); }
+function updTop(k, v){ D().essay[k] = v; saveLocal(); refreshCount(); }
+function upd(k, i, v){ D().essay.events[i][k] = v; saveLocal(); if (k === "ch") return; refreshCount(); }
+function refreshCount(){ var el = $("#totLen"); if (el) el.textContent = essayLen(D().essay); var a = document.activeElement; if (a && a.tagName === "TEXTAREA"){ var c = a.parentNode.querySelector(".cnt"); if (c){ var n = len(a.value), t = Number(c.dataset.t)||0; c.textContent = n+" 字"+(n>=t?" ✔":""); c.classList.toggle("good", n>=t); } } }
+function submitBox(){
+  var s = S();
+  var st = s.essay ? "<span class='ok'>🎉 已送出（第 "+s.essay.count+" 次，"+esc(s.essay.time)+"）。截稿前都可以修改再送出。</span>" : "<span class='small'>寫完記得按這顆按鈕；畫面上的自動暫存不算交出。</span>";
+  return "<div class='submitbox'><button class='btn' onclick='essaySend()'>✅ 送出心得</button><div id='eMsg' style='margin-top:8px'>"+(lastSubmitMsg||st)+"</div><div class='btns' style='justify-content:center;margin-top:10px'><button class='btn sec' onclick=\"setTab('mine')\">✨ 一鍵生成排版稿件</button></div></div>";
+}
+function essaySend(){
+  var d = D(), e = d.essay;
+  if (!e.title.trim()){ toast("請先寫下主標題再送出", true); return; }
+  var first = e.events[0];
+  if (!len(first.scene) && !len(first.example) && !len(first.reflect)){ toast("請先寫下事件一的內容再送出", true); return; }
+  if (PREVIEW){ PV.draft.firstSubmitted = true; lastSubmitMsg = "<span class='small'>預覽模式不會交出；下面已依學生交出後的樣子顯示提示。</span>"; renderTask(); lastSubmitMsg = ""; return; }
+  var sec = d.startAt ? Math.round((Date.now()-d.startAt)/1000) : 0;
+  $("#eMsg").textContent = "送出中…";
+  api("submitEssay", {cls:ME.cls, seat:ME.seat, name:ME.name, sec:sec, essay:{mode:e.mode, title:e.title, sub:e.sub, intro:e.intro, events:e.events.slice(0, e.mode==="B"?3:1), check:d.check}}).then(function(res){
+    if (!res || !res.ok){ $("#eMsg").innerHTML = "<span class='err'>送出失敗："+esc((res&&res.error)||"")+"　請再按一次「送出」</span>"; return; }
+    SERVER.essay = {count:res.count, time:res.time, mode:e.mode}; sv("ys_server", SERVER);
+    DRAFT.firstSubmitted = true; saveLocal(); cloudSave(true);
+    var L = lacks(e), k = Object.keys(L).length;
+    lastSubmitMsg = "<span class='ok'>🎉 已送出！老師收到了（"+hhmm()+"）</span>" + (k ? "<div class='hint'>有 "+k+" 個地方還可以寫得更完整，已在上面標出 💡 提示；改好後再按一次「送出」。</div>" : "<div class='small'>寫得很完整！接著到「⑥ 自我檢核」按讚，再到「⑦ 我的稿件」列印 PDF。</div>");
+    renderTask(); lastSubmitMsg = "";
+  }).catch(function(){ $("#eMsg").innerHTML = "<span class='err'>送出失敗，請再按一次「送出」</span>"; });
+}
+
+/* ---------- ⑥ 自我檢核 ---------- */
+function likeTitle(t){ if (t >= 10) return "👑 首席主治醫師級・入選校隊投稿"; if (t >= 7) return "🩺 資深住院醫師級"; if (t >= 4) return "📋 實習小醫師級"; return "還沒完成評分"; }
+function tabCheck(){
+  var c = D().check, tot = c.reduce(function(a,b){ return a+b; }, 0), all = c.every(function(x){ return x > 0; });
+  var h = "<h2 class='sec'>一、 按讚級自我檢核表</h2><p>每一列點一格（1～3 讚），系統自動加總。</p><table class='rub'><tr><th>向度</th><th>👍 1 讚</th><th>👍👍 2 讚</th><th>👍👍👍 3 讚</th></tr>";
+  RUB.forEach(function(r, i){ h += "<tr><th>"+(i+1)+". "+r[0]+"</th>"+r[1].map(function(t, j){ return "<td class='pick"+(c[i]===j+1?" on":"")+"' onclick='pick("+i+","+(j+1)+")'>"+esc(t)+"</td>"; }).join("")+"</tr>"; });
+  h += "</table><p class='center'>合計 <span class='likes'>"+tot+" 讚</span>　"+(all?"<b>"+likeTitle(tot)+"</b>":"<span class='small'>四列都點完才會顯示稱號</span>")+"</p>";
+  h += "<p class='small center'>10–12 讚：👑 首席主治醫師級（可爭取入選校隊投稿）｜7–9 讚：🩺 資深住院醫師級｜4–6 讚：📋 實習小醫師級</p>";
+  h += submitBox().replace("✅ 送出心得","✅ 送出（心得＋自我檢核）");
+  return h;
+}
+function pick(i, v){ D().check[i] = v; saveLocal(); renderTask(); }
+
+/* ---------- ⑦ 我的稿件 ---------- */
+function manuscript(e, w){
+  var n = e.mode === "B" ? 3 : 1, nums = ["一","二","三"];
+  var paras = function(s){ return String(s||"").split(/\n+/).filter(function(x){ return x.trim(); }).map(function(x){ return "<p>"+esc(x.trim())+"</p>"; }).join(""); };
+  var h = "<div class='ms'><p class='mt'>"+esc(e.title||"（主標題）")+"</p>"+(e.sub?"<p class='msub'>"+esc(e.sub)+"</p>":"") +
+    "<div class='sign'>"+(CFG.school?esc(CFG.school)+"　":"")+esc(clsName(w.cls))+"　"+(w.seat||"")+" 號　"+esc(w.name)+"</div>";
+  if (len(e.intro)) h += "<div class='intro'>"+paras(e.intro)+"</div>";
+  for (var i=0;i<n;i++){
+    var x = e.events[i];
+    h += "<div class='evh'>"+(n>1?"事件"+nums[i]+"：":"")+esc(x.ch?chName(Number(x.ch)):"（選讀章節）")+"</div>";
+    h += "<div class='sh'>① 關鍵場景與作者的領悟</div>"+paras(x.scene)+paras(x.learn);
+    h += "<div class='sh'>② 生活中的具體例子</div>"+paras(x.example);
+    h += "<div class='sh'>③ 回應與反思</div>"+paras(x.reflect);
+  }
+  return h + "</div>";
+}
+function plainText(e, w){
+  var n = e.mode === "B" ? 3 : 1, nums = ["一","二","三"], t = [];
+  t.push(e.title); if (e.sub) t.push(e.sub); t.push((CFG.school?CFG.school+"　":"")+clsName(w.cls)+"　"+w.seat+" 號　"+w.name, "");
+  if (len(e.intro)) t.push(e.intro.trim(), "");
+  for (var i=0;i<n;i++){ var x = e.events[i];
+    t.push((n>1?"事件"+nums[i]+"：":"")+(x.ch?chName(Number(x.ch)):""), "① 關鍵場景與作者的領悟", (x.scene+"\n"+x.learn).trim(), "② 生活中的具體例子", x.example.trim(), "③ 回應與反思", x.reflect.trim(), ""); }
+  return t.join("\n");
+}
+function tabMine(){
+  var s = S(), d = D();
+  var chk = [[s.draw,"抽籤"],[s.audio,"錄音上傳"],[s.vote,"推坑投票"],[s.essay,"心得送出"],[d.check.every(function(x){ return x>0; }),"自我檢核"]];
+  var h = "<h2 class='sec'>一、 我的進度</h2><p>"+chk.map(function(c){ return (c[0]?"✅ ":"⬜ ")+c[1]; }).join("　")+"</p>";
+  h += "<h2 class='sec'>二、 正式稿件預覽</h2><p class='small'>版面：深藍大標題、綠色小標分層。按「列印／另存 PDF」時，在列印視窗的「目的地」選「另存為 PDF」。</p>";
+  h += "<div class='btns noprint'><button class='btn' onclick='printMs()'>🖨️ 列印／另存為投稿用 PDF</button><button class='btn sec' onclick='copyMs()'>📋 一鍵複製完整文字（貼入 Canva）</button>" + (CFG.padlet ? "<button class='btn amber' onclick='toPadlet()'>📌 分享到 Padlet</button>" : "") + "</div><div id='padMsg'></div>";
+  h += "<div id='msBox'>"+manuscript(d.essay, W())+"</div>";
+  h += "<div class='hint'><b>Canva 美化小提醒：</b>貼進 Canva 4 頁電子書後，只用 Canva 免費元素、自己的手繪或自拍照；不要從網路抓圖。完成後下載成 PDF 交給老師。</div>";
+  return h;
+}
+function printMs(){ $("#printArea").innerHTML = manuscript(D().essay, W()); setTimeout(function(){ window.print(); }, 50); }
+function copyMs(){
+  var t = plainText(D().essay, W());
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast("已複製全文，可以貼到 Canva 了"); }).catch(function(){
+    var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast("已複製全文"); }catch(e){ toast("複製失敗，請手動選取", true); } ta.remove(); });
+}
+function toPadlet(){
+  var win = window.open(CFG.padlet, "_blank");
+  var box = $("#msBox .ms"); var w = W();
+  var steps = "<div class='hint'>① 稿件圖片已下載 ② 到 Padlet 按右下角＋ ③ 上傳剛存的圖片 ④ 標題寫「座號＋姓名＋作品名稱」 ⑤ 發布。"+(win?"":"　<a target='_blank' rel='noopener' href='"+esc(CFG.padlet)+"'>Padlet 分頁被擋了？按這裡開啟</a>")+"</div>";
+  $("#padMsg").innerHTML = steps;
+  if (!window.html2canvas || !box){ toast("圖片產生工具還沒載入，請稍後再按一次", true); return; }
+  html2canvas(box, {scale:2, backgroundColor:"#ffffff"}).then(function(cv){ var a = document.createElement("a"); a.download = (w.seat||"")+"號"+w.name+"_"+(D().essay.title||"以書映光")+".png"; a.href = cv.toDataURL("image/png"); a.click(); });
+}
+
+/* ========== 老師後台 ========== */
+var T = {cls:"", data:null, mins:3};
+function renderScores(){
+  var app = $("#app");
+  app.innerHTML = header() + "<div class='wrap'><div class='btns'><button class='btn sec' onclick=\"go('home')\">🏠 回主畫面</button></div>" +
+   "<div class='card'><h2>👩‍🏫 老師後台</h2><div class='btns'><input type='password' id='tpw' placeholder='教師密碼' style='max-width:280px' value='"+esc(TPW)+"'><button class='btn' onclick='tLogin()'>登入</button><button class='btn sec' onclick='tLogout()'>登出</button><span id='tMsg' class='small'></span></div>" +
+   "<p class='small'>用公用電腦看完，請記得按「登出」。</p></div><div id='tBody'>載入中…</div></div>";
+  tLoad();
+}
+function tLogin(){ TPW = $("#tpw").value; sessionStorage.setItem("ys_tpw", TPW); tLoad(); }
+function tLogout(){ TPW = ""; sessionStorage.removeItem("ys_tpw"); renderScores(); }
+function tLoad(){
+  api("list", TPW ? {password:TPW} : {}).then(function(p){
+    T.data = p;
+    if (p.loginError){ $("#tMsg").innerHTML = "<span class='err'>"+esc(p.loginError)+"</span>"; TPW = ""; sessionStorage.removeItem("ys_tpw"); }
+    else if (p.teacher) $("#tMsg").innerHTML = "<span class='ok'>已登入</span>";
+    if (!T.cls){ var best = (p.classes||[]).slice().sort(function(a,b){ return b.people-a.people; })[0]; T.cls = best ? best.cls : ((INFO.classes||[])[0]||""); }
+    tDraw();
+  }).catch(function(){ $("#tBody").innerHTML = "<div class='card err'>連不上後端，請確認 config.js 的網址。</div>"; });
+}
+function tDraw(){
+  var p = T.data, el = $("#tBody"); if (!el) return;
+  var cls = (p.classes||[]).filter(function(c){ return c.cls === T.cls; })[0];
+  var sel = "<select onchange='T.cls=this.value;tDraw()' style='max-width:260px'>"+(p.classes||[]).map(function(c){ return "<option value='"+esc(c.cls)+"'"+(c.cls===T.cls?" selected":"")+">"+esc(clsName(c.cls))+"（"+c.people+" 人）</option>"; }).join("")+"</select>";
+  var h = "<div class='card'><div class='btns'>班級："+sel+"</div>";
+  if (p.local) h += "<p class='warn'>目前是本機試用模式（config.js 沒有填後端網址），資料只在這台電腦。</p>";
+  if (cls) h += "<p>已登記 <b>"+cls.people+"</b> 人｜已抽籤 <b>"+cls.drawn+"</b>｜已錄音 <b>"+cls.recorded+"</b>｜已投票 <b>"+cls.voted+"</b>｜心得已送出 <b>"+cls.essays+"</b></p>";
+  h += "</div><div class='card'><h2>全校人氣推薦排行榜</h2>"+boardHTML(p)+"</div>";
+  if (!p.teacher){ el.innerHTML = h + "<p class='small'>老師登入後可看到每位學生的錄音、心得與教師工具。</p>"; return; }
+  var st = (p.students||[]).filter(function(s){ return s.cls === T.cls; }).sort(function(a,b){ return a.seat-b.seat; });
+  h += "<div class='card'><h2>教師工具</h2><div class='btns'>" +
+    "<button class='btn green' onclick=\"go('screen')\">🖥️ 開大屏</button><button class='btn sec' onclick=\"go('preview')\">👀 預覽學生頁面</button>" +
+    "<button class='btn amber' onclick='tToggleAudio("+(cls&&cls.openAudio?0:1)+")'>"+(cls&&cls.openAudio?"🔒 關閉全班收聽":"🔓 開放全班收聽錄音")+"</button>" +
+    "<button class='btn sec' onclick='tCsv()'>⬇️ 匯出 CSV</button><button class='btn red' onclick='tClear()'>清除本班資料</button></div>" +
+    "<p class='small'>錄音檔在你的雲端硬碟「以書映光錄音」資料夾；檔名含班級、座號、姓名、章節段落。用時少於 <input type='number' value='"+T.mins+"' style='width:80px' onchange='T.mins=Number(this.value)||3;tDraw()'> 分鐘的心得會標 ⚠（只是提醒，請老師確認）。</p></div>";
+  h += "<div class='card'><h2>錄音分配表（無劇透接力順序）</h2><div class='scroll'><table class='t'><tr><th>章</th><th>故事代號</th><th>段</th><th>頁碼</th><th>朗讀者</th><th>錄音</th></tr>";
+  SEGS.forEach(function(g, i){
+    var who = st.filter(function(s){ return s.draw && s.draw.idx === i; });
+    h += "<tr><td>"+g[0]+" "+esc(chName(g[0]))+"</td><td>"+(who[0]?esc(who[0].draw.code):"")+"</td><td>"+g[1]+"</td><td>P."+g[2]+"–"+g[3]+"</td><td>"+who.map(function(s){ return s.seat+" "+esc(s.name); }).join("、")+"</td><td>"+who.map(function(s){ return s.audio ? "<a target='_blank' rel='noopener' href='"+esc(s.audio.url)+"'>▶ "+fmtSec(s.audio.sec||0)+"</a>" : "—"; }).join("、")+"</td></tr>";
+  });
+  h += "</table></div></div>";
+  h += "<div class='card'><h2>學生作品一覽</h2><div class='scroll'><table class='t'><tr><th>座號</th><th>姓名</th><th>抽到</th><th>錄音</th><th>推坑</th><th>心得</th><th>檢核</th><th>動作</th></tr>";
+  st.forEach(function(s){
+    var e = s.essay, chk = e && e.check ? e.check.reduce(function(a,b){ return a+(Number(b)||0); }, 0) : 0;
+    var warn = e && ((e.sec && e.sec < T.mins*60) || e.len < (e.mode==="B"?500:150)) ? " <span class='warn'>⚠</span>" : "";
+    h += "<tr><td>"+s.seat+"</td><td>"+esc(s.name)+"</td><td>"+(s.draw?"故事"+esc(s.draw.code)+"-"+s.draw.part+"<br><span class='small'>"+esc(chName(s.draw.chapter))+" P."+s.draw.from+"–"+s.draw.to+"</span>":"—")+"</td>" +
+      "<td>"+(s.audio?"<a target='_blank' rel='noopener' href='"+esc(s.audio.url)+"'>▶ "+fmtSec(s.audio.sec||0)+"</a><br><span class='small'>"+esc(s.audio.time)+"</span>":"—")+"</td>" +
+      "<td>"+(s.vote?s.vote.chapters.map(chName).join("")+"<br><span class='small'>"+esc(s.vote.quote)+"</span>":"—")+"</td>" +
+      "<td>"+(e?(e.mode==="B"?"進階":"基礎")+"｜"+e.len+" 字｜第 "+e.count+" 次"+warn+"<br><span class='small'>"+esc(e.time)+"｜用時 "+fmtSec(e.sec||0)+"</span>":"—")+"</td>" +
+      "<td>"+(chk?chk+" 讚":"—")+"</td><td class='btns' style='gap:4px'>"+(e?"<button class='btn sec' style='font-size:18px;padding:2px 8px' onclick='tView("+s.seat+")'>看稿件</button>":"")+
+      (s.draw?"<button class='btn sec' style='font-size:18px;padding:2px 8px' onclick='tDel("+s.seat+",\"draw\")'>重抽</button>":"")+
+      (s.audio?"<button class='btn sec' style='font-size:18px;padding:2px 8px' onclick='tDel("+s.seat+",\"audio\")'>刪錄音</button>":"")+
+      "<button class='btn sec' style='font-size:18px;padding:2px 8px;color:#b23b2e' onclick='tDel("+s.seat+",\"\")'>刪除</button></td></tr>";
+  });
+  h += "</table></div></div>";
+  el.innerHTML = h;
+}
+function tView(seat){
+  var s = (T.data.students||[]).filter(function(x){ return x.cls === T.cls && x.seat === seat; })[0]; if (!s || !s.essay) return;
+  var e = JSON.parse(JSON.stringify(s.essay)); while (e.events.length < 3) e.events.push(ev());
+  var m = document.createElement("div"); m.className = "mask";
+  m.innerHTML = "<div class='modal wide'><div class='btns noprint'><button class='btn' id='tvP'>🖨️ 列印</button><button class='btn sec' onclick='this.closest(\".mask\").remove()'>關閉</button></div>"+manuscript(e, s)+"</div>";
+  document.body.appendChild(m);
+  $("#tvP").onclick = function(){ $("#printArea").innerHTML = manuscript(e, s); setTimeout(function(){ window.print(); }, 50); };
+}
+function tDel(seat, field){
+  var what = field === "draw" ? "讓他重新抽籤（原本的抽籤作廢）" : field === "audio" ? "刪除他的錄音（雲端檔案會移到垃圾桶）" : "刪除這位學生的全部資料";
+  if (!confirm("確定要"+what+"？座號 "+seat)) return;
+  api(field === "draw" ? "resetDraw" : "delStudent", {password:TPW, cls:T.cls, seat:seat, field:field}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); });
+}
+function tToggleAudio(v){ api("setSetting", {password:TPW, key:"公開錄音_"+T.cls, value:String(v)}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); }); }
+function tClear(){
+  if (!confirm("確定清除 "+clsName(T.cls)+" 的全部資料？（錄音檔不會刪除）")) return;
+  if (prompt("請再輸入一次班級代號 "+T.cls+" 確認") !== T.cls) return;
+  api("clearClass", {password:TPW, cls:T.cls}).then(function(r){ if (!r.ok) toast(r.error||"失敗", true); tLoad(); });
+}
+function tCsv(){
+  var st = (T.data.students||[]).filter(function(s){ return s.cls === T.cls; }).sort(function(a,b){ return a.seat-b.seat; });
+  var rows = [["班級","座號","姓名","故事代號","章","段","頁碼","錄音連結","錄音秒數","推坑篇章","金句","心得版本","字數","送出次數","送出時間","用時秒","自評讚數","主標題","副標題"]];
+  st.forEach(function(s){ var e = s.essay||{}, d = s.draw;
+    rows.push([s.cls, s.seat, s.name, d?d.code:"", d?d.chapter:"", d?d.part:"", d?"P."+d.from+"-"+d.to:"", s.audio?s.audio.url:"", s.audio?s.audio.sec:"", s.vote?s.vote.chapters.map(function(c){ return CH[c].t; }).join("、"):"", s.vote?s.vote.quote:"", e.mode?(e.mode==="B"?"進階":"基礎"):"", e.len||"", e.count||"", e.time||"", e.sec||"", e.check?e.check.reduce(function(a,b){ return a+(Number(b)||0); },0):"", e.title||"", e.sub||""]); });
+  var csv = "﻿" + rows.map(function(r){ return r.map(csvSafe).join(","); }).join("\r\n");
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "以書映光_"+T.cls+".csv"; a.click();
+}
+
+/* ========== 大屏 ========== */
+var SCR = {timer:null, cls:""};
+function renderScreen(){
+  if (!TPW){ $("#app").innerHTML = "<div class='screen'><h1>🖥️ 大屏需要老師登入</h1><p><a href='#scores'>到老師後台登入 →</a></p></div>"; return; }
+  clearInterval(SCR.timer);
+  var load = function(){ if (route() !== "screen"){ clearInterval(SCR.timer); return; } api("list", {password:TPW}).then(function(p){ drawScreen(p); }).catch(function(){}); };
+  $("#app").innerHTML = "<div class='screen'>載入中…</div>"; load(); SCR.timer = setInterval(load, 15000);
+}
+function drawScreen(p){
+  if (!SCR.cls){ var best = (p.classes||[]).slice().sort(function(a,b){ return b.people-a.people; })[0]; SCR.cls = best ? best.cls : ""; }
+  var c = (p.classes||[]).filter(function(x){ return x.cls === SCR.cls; })[0] || {people:0,drawn:0,recorded:0,voted:0,essays:0,chapterDone:[]};
+  var h = "<div class='screen'><div class='btns' style='justify-content:space-between'><h1>🩺 "+esc(clsName(SCR.cls))+"《大醫院小醫師》有聲接力</h1><span><select onchange='SCR.cls=this.value;renderScreen()' style='width:auto'>"+(p.classes||[]).map(function(x){ return "<option value='"+esc(x.cls)+"'"+(x.cls===SCR.cls?" selected":"")+">"+esc(clsName(x.cls))+"</option>"; }).join("")+"</select> <button class='btn sec' onclick=\"go('scores')\">離開</button></span></div>" +
+   "<div class='nums'><div><b>"+c.drawn+"</b><span>已抽籤</span></div><div><b>"+c.recorded+"</b><span>已上傳錄音</span></div><div><b>"+c.voted+"</b><span>已推坑投票</span></div><div><b>"+c.essays+"</b><span>心得已送出</span></div></div>" +
+   "<h2 style='font-size:40px'>各章錄音進度</h2><div class='bars'>"+(c.chapterDone||[]).map(function(x){ return "<div class='row'><span class='nm'>"+x.chapter+". "+esc(chName(x.chapter))+"</span><div class='bar'><i style='width:"+(x.segs?Math.round(x.recorded/x.segs*100):0)+"%'></i></div><span>"+x.recorded+"/"+x.segs+"</span></div>"; }).join("")+"</div>" +
+   "<h2 style='font-size:40px'>全校人氣推薦 TOP 3</h2>"+boardHTML(p, true)+"<p class='small'>每 15 秒自動更新　"+hhmm()+"</p></div>";
+  $("#app").innerHTML = h;
+}
+
+/* ========== 啟動 ========== */
+window.addEventListener("error", function(e){ var d = document.getElementById("errbox"); if (!d){ d = document.createElement("div"); d.id = "errbox"; d.style.cssText = "position:fixed;left:0;right:0;bottom:0;background:#fee;color:#900;font-size:16px;padding:6px 10px;z-index:200"; document.body.appendChild(d); } d.textContent = "程式錯誤（請截圖給老師）：" + e.message; });
+api("info", {}).then(function(r){ if (r && r.ok && r.classes) INFO.classes = r.classes; }).catch(function(){}).finally(function(){ if (ME && API && route() === "home") refreshMe().then(function(){ if (route()==="home") renderHome(); }); });
+render();
+</script>
+</body>
+</html>
