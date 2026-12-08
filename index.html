@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <style>
 :root{--navy:#1d3f66;--green:#2e7d5b;--amber:#b9772f;--ink:#2b2622;--muted:#6f665c;--paper:#fbfaf6;--line:#e7e3da;--bg:#f3ede2;--card:#fffdf8;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e}
 *{box-sizing:border-box}
@@ -749,7 +749,13 @@ function lacks(e){
   if (/讀後感|心得/.test(e.title)) out.title = 1;
   return out;
 }
-function essayLen(e){ var s = len(e.intro) + len(e.ending); for (var i=0;i<3;i++) FIELDS.forEach(function(f){ s += len(e.events[i][f[0]]); }); return s; }
+/* 只算學生自己寫的字：扣掉句型原本的字、底線與「（寫出動作或對話）」這類說明 */
+function ownLen(text, k, ch){
+  var t = String(text||"");
+  if (FRAMES[k]) frameOf(k, ch).split(/＿+/).forEach(function(seg){ seg = seg.replace(/\s/g,""); if (seg.length >= 2){ var i = t.replace(/\s/g,"").indexOf(seg); if (i >= 0){ t = t.replace(/\s/g,""); t = t.slice(0, i) + t.slice(i + seg.length); } } });
+  return len(t.replace(/[＿_]+/g, "").replace(/（寫出動作或對話）/g, ""));
+}
+function essayLen(e){ var s = len(e.intro) + len(e.ending); for (var i=0;i<3;i++){ var x = e.events[i]; FIELDS.forEach(function(f){ s += ownLen(x[f[0]], f[0], x.ch); }); } return s; }
 function tabWrite(){
   var ps = myPicks(); if (ps.length !== 3) return "<h2 class='sec'>一、 寫作</h2>" + needPick();
   syncEvents();
@@ -763,7 +769,7 @@ function tabWrite(){
     FIELDS.forEach(function(f, j){
       h += "<div class='q'><div class='lab'>步驟 "+(j+1)+"："+f[1]+"</div><div class='frame'>句型：「"+esc(frameOf(f[0], x.ch))+"」　<button class='btn sec' style='font-size:19px;padding:2px 10px' onclick='useFrame("+i+",\""+f[0]+"\")'>✏️ 套用句型</button></div>" +
         "<div class='guide'><b>✍️ 想一想，把答案寫進去：</b><ol>"+GUIDE[f[0]].map(function(g){ return "<li>"+g+"</li>"; }).join("")+"</ol></div>" +
-        "<textarea class='big "+f[0]+"' id='t_"+f[0]+i+"' oninput='upd(\""+f[0]+"\","+i+",this.value);grow(this)' placeholder='"+(f[0]==="link"?"（選寫）":"")+esc(PH[f[0]])+"'>"+esc(x[f[0]])+"</textarea>"+cnt(x[f[0]], TARGET[f[0]])+(L[f[0]+i]?hint(f[0]):"")+"</div>";
+        "<textarea class='big "+f[0]+"' id='t_"+f[0]+i+"' oninput='upd(\""+f[0]+"\","+i+",this.value);grow(this)' placeholder='"+(f[0]==="link"?"（選寫）":"")+esc(PH[f[0]])+"'>"+esc(x[f[0]])+"</textarea>"+cnt(ownLen(x[f[0]], f[0], x.ch), TARGET[f[0]], f[0], i)+(L[f[0]+i]?hint(f[0]):"")+"</div>";
     });
   }
   h += "<h2 class='sec'>四、 封面與總結（可以最後再寫）</h2>";
@@ -771,7 +777,7 @@ function tabWrite(){
        "<div class='lab' style='margin-top:8px'>副標題</div><input type='text' maxlength='50' value='"+esc(e.sub)+"' placeholder='例如：讀〈＿＿〉等三篇，看見＿＿' oninput='updTop(\"sub\",this.value)'>"+(L.title?hint("title"):"")+"</div>";
   h += "<div class='q'><div class='lab'>總引言：用 3 句話總結侯文詠在實習生涯中的蛻變</div><textarea oninput='updTop(\"intro\",this.value)' placeholder='第 1 句：實習之初，侯文詠是……的菜鳥；第 2 句：經歷了……；第 3 句：他終於成為……的醫生。' style='min-height:220px'>"+esc(e.intro)+"</textarea></div>";
   h += "<div class='q'><div class='lab'>處方總結金句（第 4 頁右下角）</div><input type='text' maxlength='60' value='"+esc(e.ending)+"' placeholder='例如：我的人生處方是……' oninput='updTop(\"ending\",this.value)'></div>";
-  h += "<p class='center'>目前總字數：<b id='totLen'>"+essayLen(e)+"</b> 字（三個故事的步驟 1＋2 合計建議 420 字以上）</p>";
+  h += "<p class='center'>自己寫的總字數：<b id='totLen'>"+essayLen(e)+"</b> 字（句型的字不算；三個故事的步驟 1＋2 合計建議 420 字以上）</p>";
   h += submitBox();
   return h;
 }
@@ -783,10 +789,11 @@ function useFrame(i, k){
   x[k] = x[k].trim() ? x[k] + "\n" + t : t; saveLocal();
   var el = $("#t_"+k+i); if (el){ el.value = x[k]; grow(el); el.focus(); var p = el.value.indexOf("＿"); if (p >= 0) el.setSelectionRange(p, p+1); refreshCount(); }
 }
-function cnt(s, t){ var n = len(s); return "<div class='cnt"+(n>=t?" good":"")+"' data-t='"+t+"'>"+n+" 字（建議約 "+t+" 字）"+(n>=t?" ✔":"")+"</div>"; }
+function cntText(n, t){ return "自己寫的 "+n+" 字（句型的字不算；建議約 "+t+" 字）"+(n>=t?" ✔":""); }
+function cnt(n, t, k, i){ if (typeof n === "string") n = len(n); return "<div class='cnt"+(n>=t?" good":"")+"' data-t='"+t+"'"+(k?" data-k='"+k+"' data-i='"+i+"'":"")+">"+cntText(n, t)+"</div>"; }
 function updTop(k, v){ D().essay[k] = v; saveLocal(); refreshCount(); }
 function upd(k, i, v){ D().essay.events[i][k] = v; saveLocal(); refreshCount(); }
-function refreshCount(){ var el = $("#totLen"); if (el) el.textContent = essayLen(D().essay); var a = document.activeElement; if (a && a.tagName === "TEXTAREA"){ var c = a.parentNode.querySelector(".cnt"); if (c){ var n = len(a.value), t = Number(c.dataset.t)||0; c.textContent = n+" 字（建議約 "+t+" 字）"+(n>=t?" ✔":""); c.classList.toggle("good", n>=t); } } }
+function refreshCount(){ var el = $("#totLen"); if (el) el.textContent = essayLen(D().essay); var a = document.activeElement; if (a && a.tagName === "TEXTAREA"){ var c = a.parentNode.querySelector(".cnt"); if (c){ var t = Number(c.dataset.t)||0, k = c.dataset.k, n = k ? ownLen(a.value, k, D().essay.events[Number(c.dataset.i)].ch) : len(a.value); c.textContent = cntText(n, t); c.classList.toggle("good", n>=t); } } }
 function submitBox(){
   var s = S();
   var st = s.essay ? "<span class='ok'>🎉 已送出（第 "+s.essay.count+" 次，"+esc(s.essay.time)+"）。截稿前都可以修改再送出。</span>" : "<span class='small'>寫完記得按這顆按鈕；畫面上的自動暫存不算交出。</span>";
@@ -818,7 +825,7 @@ function stripFrame(s){ return String(s||"").replace(/＿+/g, ""); }
 function judge(e){
   var seen = {}, rows = [], stories = 0, allClear = true, allFocus = true, miss = false;
   for (var i=0;i<3;i++){
-    var x = e.events[i] || ev(), sc = len(stripFrame(x.scene)), le = len(stripFrame(x.learn)), dup = x.ch && seen[x.ch];
+    var x = e.events[i] || ev(), sc = ownLen(x.scene, "scene", x.ch), le = ownLen(x.learn, "learn", x.ch), dup = x.ch && seen[x.ch];
     var blank = /＿/.test(x.scene + x.learn);
     var story = !x.ch ? "none" : dup ? "dup" : sc >= 50 ? "focus" : sc >= 20 ? "brief" : "none";
     if (x.ch) seen[x.ch] = 1;
@@ -977,10 +984,11 @@ function tDraw(){
   st.forEach(function(s){
     var e = s.essay, a = s.audio, lv = "";
     if (e){ var ee = JSON.parse(JSON.stringify(e)); while (ee.events.length < 3) ee.events.push(ev()); lv = LV[judge(ee).level][0]; }
-    var warn = e && ((e.sec && e.sec < T.mins*60) || e.len < 300) ? " <span class='warn'>⚠</span>" : "";
+    var own = e ? essayLen(padEssay(e)) : 0;
+    var warn = e && ((e.sec && e.sec < T.mins*60) || own < 300) ? " <span class='warn'>⚠</span>" : "";
     h += "<tr><td>"+s.seat+"</td><td>"+esc(s.name)+"</td><td>"+(s.pick?s.pick.chapters.map(chName).join("<br>"):"—")+"</td>" +
       "<td>"+(a?"<a target='_blank' rel='noopener' href='"+esc(a.url)+"'>▶ "+fmtSec(a.sec||0)+"</a> "+esc(chName(a.ch))+" P."+a.page+"<br><span class='small'>「"+esc(a.head)+"……"+esc(a.tail)+"」</span>":"—")+"</td>" +
-      "<td>"+(e?e.len+" 字｜第 "+e.count+" 次"+warn+"<br><span class='small'>"+esc(e.time)+"｜用時 "+fmtSec(e.sec||0)+"</span>":"—")+"</td><td>"+lv+"</td><td>"+(s.work?"<a target='_blank' rel='noopener' href='"+esc(s.work.url)+"'>📄 開啟</a><br><span class='small'>"+esc(s.work.time)+"</span>":"—")+"</td>" +
+      "<td>"+(e?"自己寫 "+own+" 字｜第 "+e.count+" 次"+warn+"<br><span class='small'>"+esc(e.time)+"｜用時 "+fmtSec(e.sec||0)+"</span>":"—")+"</td><td>"+lv+"</td><td>"+(s.work?"<a target='_blank' rel='noopener' href='"+esc(s.work.url)+"'>📄 開啟</a><br><span class='small'>"+esc(s.work.time)+"</span>":"—")+"</td>" +
       "<td class='btns' style='gap:4px'>"+(e?"<button class='btn sec' style='font-size:18px;padding:2px 8px' onclick='tView("+s.seat+")'>看稿件</button>":"")+
       (a?"<button class='btn sec' style='font-size:18px;padding:2px 8px' onclick='tDel("+s.seat+",\"audio\")'>刪錄音</button>":"")+
       "<button class='btn sec' style='font-size:18px;padding:2px 8px;color:#b23b2e' onclick='tDel("+s.seat+",\"\")'>刪除</button></td></tr>";
@@ -993,6 +1001,7 @@ function barsHTML(c){
   var mx = Math.max.apply(null, c.chapters.map(function(x){ return x.picked; }).concat([1]));
   return "<div class='bars'>"+c.chapters.slice().sort(function(a,b){ return b.picked-a.picked || a.chapter-b.chapter; }).map(function(x){ return "<div class='row'><span class='nm'>"+esc(chName(x.chapter))+"</span><div class='bar'><i style='width:"+Math.round(x.picked/mx*100)+"%'></i></div><span>"+x.picked+" 人選｜🎙️ "+x.recorded+"</span></div>"; }).join("")+"</div>";
 }
+function padEssay(e){ var x = JSON.parse(JSON.stringify(e)); x.events = (x.events||[]).slice(); while (x.events.length < 3) x.events.push(ev()); x.intro = x.intro||""; x.ending = x.ending||""; x.events.forEach(function(v){ v.link = v.link||""; }); return x; }
 function tView(seat){
   var s = (T.data.students||[]).filter(function(x){ return x.cls === T.cls && x.seat === seat; })[0]; if (!s || !s.essay) return;
   var e = JSON.parse(JSON.stringify(s.essay)); while (e.events.length < 3) e.events.push(ev());
@@ -1018,7 +1027,7 @@ function tCsv(){
   var rows = [["班級","座號","姓名","選的3篇","錄音篇章","錄音頁碼","段落開頭","段落結尾","錄音連結","錄音秒數","字數","送出次數","送出時間","用時秒","標準初判","作品PDF","主標題","故事一","故事一重點","故事一作者學到","故事二","故事二重點","故事二作者學到","故事三","故事三重點","故事三作者學到"]];
   st.forEach(function(s){ var e = s.essay, a = s.audio || {}, evs = e ? e.events.slice() : []; while (evs.length < 3) evs.push(ev());
     var lv = e ? LV[judge({events:evs}).level][0] : "";
-    var r = [s.cls, s.seat, s.name, s.pick?s.pick.chapters.map(function(c){ return CH[c].t; }).join("、"):"", a.ch?CH[a.ch].t:"", a.page||"", a.head||"", a.tail||"", a.url||"", a.sec||"", e?e.len:"", e?e.count:"", e?e.time:"", e?e.sec:"", lv, s.work?s.work.url:"", e?e.title:""];
+    var r = [s.cls, s.seat, s.name, s.pick?s.pick.chapters.map(function(c){ return CH[c].t; }).join("、"):"", a.ch?CH[a.ch].t:"", a.page||"", a.head||"", a.tail||"", a.url||"", a.sec||"", e?essayLen(padEssay(e)):"", e?e.count:"", e?e.time:"", e?e.sec:"", lv, s.work?s.work.url:"", e?e.title:""];
     evs.forEach(function(x){ r.push(x.ch?CH[x.ch].t:"", x.scene, x.learn); });
     rows.push(r); });
   var csv = "﻿" + rows.map(function(r){ return r.map(csvSafe).join(","); }).join("\r\n");
