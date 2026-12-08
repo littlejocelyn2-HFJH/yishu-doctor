@@ -1,7 +1,7 @@
 /* 老師設定：改完存檔推上 GitHub，index.html 會用 config.js?v=N 載入 */
 window.YS_CONFIG = {
   /* Apps Script 部署後的 /exec 網址；留空＝本機試用模式（不會上傳、不計入） */
-  sheetApi: "",
+  sheetApi: "https://script.google.com/macros/s/AKfycbyhvxU3djRfWxrBVB0YpB9A08qQhxvd-TNn5ychLaxFiA-OhlvFf17Sp2zNL_tbPhMr/exec",
   /* 學校名稱（印在稿件署名） */
   school: "",
   /* 沒連上後端時，登記用的班級清單 */
