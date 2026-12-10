@@ -480,7 +480,7 @@ function renderTask(){
   var t = curTab(), s = S();
   var done = {pick:!!s.pick, record:!!s.audio, write:!!s.essay, mine:!!s.work};
   var bar = TABS.map(function(x){ return "<button class='"+(x[0]===t?"on":"")+"' onclick=\"setTab('"+x[0]+"')\">"+x[1]+(done[x[0]]?" <span class='dot'>✔</span>":"")+"</button>"; }).join("");
-  var pvbar = PREVIEW ? "<div class='pv noprint'>👩‍🏫 老師預覽　"+TABS.map(function(x){ return "<button onclick=\"setTab('"+x[0]+"')\">"+x[1]+"</button>"; }).join("")+"<button onclick='pvClear()'>清空預覽</button><button onclick=\"PREVIEW=false;go('scores')\">離開預覽</button></div>" : "";
+  var pvbar = PREVIEW ? "<div class='pv noprint'>👩‍🏫 老師預覽"+(T.cls?"（"+clsName(T.cls)+(pvClosed()?"｜⛔ 線上閱讀已關閉":"｜✅ 線上閱讀開放中")+"）":"")+"　"+TABS.map(function(x){ return "<button onclick=\"setTab('"+x[0]+"')\">"+x[1]+"</button>"; }).join("")+"<button onclick='pvClear()'>清空預覽</button><button onclick=\"PREVIEW=false;go('scores')\">離開預覽</button></div>" : "";
   var body = ({pick:tabPick, read:tabRead, record:tabRecord, write:tabWrite, check:tabCheck, mine:tabMine, rules:tabRules})[t]();
   $("#app").innerHTML = pvbar + header() + "<div class='wrap'><div class='btns noprint' style='justify-content:space-between'><button class='btn sec' onclick=\"go('home')\">🏠 回主畫面</button><span id='cloudmsg' class='status'>"+esc(cloudMsg)+"</span></div>" +
     "<div class='tabs noprint'>"+bar+"</div><div class='paper'>"+body+"</div></div>";
@@ -582,7 +582,9 @@ function loadRead(){
 
 /* ---------- 篇章文字（從老師雲端讀取，只給自己選的篇） ---------- */
 var TXT = {};
+function pvClosed(){ if (!PREVIEW || !T.data) return false; var c = (T.data.classes||[]).filter(function(x){ return x.cls === T.cls; })[0]; return !!(c && c.closeText); }
 function loadText(ch){
+  if (pvClosed()) return Promise.resolve({ok:false, error:"老師目前關閉了線上閱讀（預覽：學生現在看到的就是這句）"});
   if (TXT[ch] && TXT[ch].ok) return Promise.resolve(TXT[ch]);
   var req = PREVIEW ? {password:TPW, ch:ch} : {cls:ME.cls, seat:ME.seat, name:ME.name, ch:ch};
   if (PREVIEW && !TPW) return Promise.resolve({ok:false, error:"（老師預覽：到老師後台登入後，這裡會顯示原文）"});
@@ -992,7 +994,8 @@ function tDraw(){
   h += "</div><div class='card'><h2>各篇人氣（本班）</h2>"+barsHTML(cls)+"</div>";
   if (!p.teacher){ el.innerHTML = h + "<p class='small'>老師登入後可看到每位學生的錄音、稿件與教師工具。</p>"; return; }
   var st = (p.students||[]).filter(function(s){ return s.cls === T.cls; }).sort(function(a,b){ return a.seat-b.seat; });
-  h += "<div class='card'><h2>教師工具</h2><div class='btns'>" +
+  h += "<div class='card'><h2>教師工具</h2>" +
+    "<p style='font-size:1.1em'>"+clsName(T.cls)+"目前狀態：<br>"+(cls&&cls.closeText?"<span class='warn'>⛔ 線上閱讀：已關閉（學生看不到原文）</span>":"<span class='ok'>✅ 線上閱讀：開放中（學生看得到原文）</span>")+"<br>"+(cls&&cls.openAudio?"<span class='ok'>🔓 全班收聽錄音：開放中</span>":"<span class='small'>🔒 全班收聽錄音：未開放</span>")+"</p><div class='btns'>" +
     "<button class='btn green' onclick=\"go('screen')\">🖥️ 開大屏</button><button class='btn sec' onclick=\"go('preview')\">👀 預覽學生頁面</button>" +
     "<button class='btn amber' onclick='tToggleAudio("+(cls&&cls.openAudio?0:1)+")'>"+(cls&&cls.openAudio?"🔒 關閉全班收聽":"🔓 開放全班收聽錄音")+"</button>" +
     "<button class='btn sec' onclick='tToggleText("+(cls&&cls.closeText?0:1)+")'>"+(cls&&cls.closeText?"📖 重新開放線上閱讀":"📕 關閉線上閱讀")+"</button>" +
